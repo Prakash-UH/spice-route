@@ -514,29 +514,51 @@ header{padding-top:var(--sat)}
 #toast.show{opacity:1;visibility:visible}
 #toast:empty{display:none}
 
-/* pack-your-box animation */
-.pack-stage{position:relative;margin:6px auto 22px;width:min(92vw,460px);aspect-ratio:1/.8;background:radial-gradient(circle at 50% 68%,rgba(255,106,0,.35),rgba(20,8,5,.9) 72%);border:1px solid rgba(232,163,61,.35);border-radius:32px;overflow:hidden}
-.pack-ring{position:absolute;left:50%;top:58%;width:260px;height:260px;transform:translate(-50%,-50%);border:2px dashed rgba(232,163,61,.4);border-radius:50%;animation:packspin 18s linear infinite}
+/* pack-your-box — premium, compositor-only (transform/opacity) */
+#packbox{--champ:#d8b36a;--champ2:#f2ddae;--ivory:#f7efe2;--sage:#9db08c;--plum:#171016}
+.pack-stage{position:relative;isolation:isolate;margin:8px auto 26px;width:min(94vw,560px);aspect-ratio:1/.78;
+ background:radial-gradient(ellipse 72% 46% at 50% 82%,rgba(216,179,106,.28),transparent 70%),radial-gradient(circle at 18% 8%,rgba(157,176,140,.18),transparent 42%),linear-gradient(160deg,#24171d 0%,#171016 58%,#100b0f 100%);
+ border:1px solid rgba(216,179,106,.38);border-radius:36px;overflow:hidden;
+ box-shadow:0 30px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(247,239,226,.14)}
+.pack-stage:before{content:"";position:absolute;inset:14px;border:1px solid rgba(242,221,174,.16);border-radius:26px;pointer-events:none}
+.pack-ring{position:absolute;left:50%;top:60%;width:min(62vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid rgba(216,179,106,.34);border-radius:50%;will-change:transform;animation:packspin 26s linear infinite}
+.pack-ring:after{content:"";position:absolute;inset:18px;border:1px dashed rgba(242,221,174,.24);border-radius:50%}
 @keyframes packspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-.pack-boxwrap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);text-align:center}
-.pack-box{font-size:clamp(96px,28vw,128px);line-height:1;filter:drop-shadow(0 24px 24px rgba(0,0,0,.6));animation:packbob 2.6s ease-in-out infinite}
-@keyframes packbob{50%{transform:translateY(-8px) rotate(-2deg)}}
-.pack-boxwrap.packed .pack-box{animation:packbounce .7s ease}
-@keyframes packbounce{30%{transform:scale(1.16,.78)}60%{transform:scale(.92,1.14)}}
-.pack-inbox{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:flex;font-size:36px;min-height:42px;z-index:2}
-.pack-inbox span{animation:packdrop .55s cubic-bezier(.2,1.6,.4,1)}
-@keyframes packdrop{from{transform:translateY(-90px) scale(.4);opacity:0}}
-.pack-count{position:absolute;top:14px;left:14px;background:#fff7ed;color:#241006;font-weight:800;padding:8px 13px;border-radius:999px;font-size:13px;z-index:3}
-.pack-steam{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);font-size:24px;animation:packsteam 2s infinite}
-@keyframes packsteam{50%{transform:translate(-50%,-14px);opacity:.35}}
-.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-@media(min-width:760px){.pack-grid{grid-template-columns:repeat(4,1fr)}}
-.pack-card{background:linear-gradient(160deg,rgba(255,106,0,.16),rgba(20,8,5,.9));border:1px solid rgba(232,163,61,.3);border-radius:24px;padding:18px 14px;text-align:center;cursor:pointer;transition:.25s;position:relative}
-.pack-card:active{transform:scale(.95)}.pack-card:hover{transform:translateY(-4px);border-color:#ff6a00}
-.pack-card .emo{font-size:56px;display:block;animation:packfloat 3s ease-in-out infinite}
-@keyframes packfloat{50%{transform:translateY(-6px) rotate(3deg)}}
-.pack-card b{display:block;margin:8px 0 3px}.pack-card small{opacity:.68}.pack-card .pp{color:#e8a33d;font-weight:900;margin-top:8px}
-.fly-item{position:fixed;z-index:2000;font-size:46px;pointer-events:none;transition:all .78s cubic-bezier(.2,.8,.3,1);filter:drop-shadow(0 12px 14px rgba(0,0,0,.55))}
+.pack-glow{position:absolute;left:50%;bottom:8%;width:58%;height:18%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.62),transparent 70%);border-radius:50%}
+.pack-boxwrap{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);text-align:center;z-index:3;will-change:transform}
+.pack-box{font-size:clamp(104px,30vw,148px);line-height:1;will-change:transform;animation:packbob 3.4s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes packbob{50%{transform:translate3d(0,-7px,0) rotate(-1.2deg)}}
+.pack-boxwrap.packed .pack-box{animation:packbounce .72s cubic-bezier(.2,1.4,.3,1)}
+@keyframes packbounce{28%{transform:translate3d(0,5px,0) scale(1.13,.8)}55%{transform:translate3d(0,-12px,0) scale(.94,1.12)}78%{transform:translate3d(0,2px,0) scale(1.04,.96)}}
+.pack-inbox{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);display:flex;align-items:flex-end;font-size:clamp(30px,8vw,42px);min-height:48px;z-index:2;pointer-events:none}
+.pack-inbox span{display:inline-block;margin:0 -3px;will-change:transform,opacity;animation:packdrop .62s cubic-bezier(.18,1.45,.32,1) both}
+.pack-inbox span:nth-child(even){animation-delay:.05s}
+@keyframes packdrop{0%{transform:translate3d(0,-96px,0) scale(.35) rotate(-14deg);opacity:0}70%{opacity:1}100%{transform:translate3d(0,0,0) scale(1) rotate(0);opacity:1}}
+.pack-count{position:absolute;top:16px;left:16px;z-index:4;background:linear-gradient(135deg,var(--ivory),var(--champ2));color:#2a1c10;font-weight:850;letter-spacing:.01em;padding:9px 15px;border-radius:999px;font-size:13px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.pack-steam{position:absolute;left:50%;bottom:52%;transform:translateX(-50%);font-size:22px;opacity:.75;will-change:transform,opacity;animation:packsteam 2.8s ease-in-out infinite;z-index:2}
+@keyframes packsteam{50%{transform:translate(-50%,-16px);opacity:.28}}
+.pack-spark{position:absolute;left:50%;bottom:38%;width:7px;height:7px;border-radius:50%;background:var(--champ2);opacity:0;z-index:4;pointer-events:none;will-change:transform,opacity}
+.pack-stage.burst .pack-spark{animation:packburst .72s cubic-bezier(.16,.84,.3,1) both}
+.pack-spark:nth-child(2){--dx:-92px;--dy:-72px}.pack-spark:nth-child(3){--dx:88px;--dy:-84px;animation-delay:.04s!important}
+.pack-spark:nth-child(4){--dx:-52px;--dy:-118px;animation-delay:.08s!important}.pack-spark:nth-child(5){--dx:58px;--dy:-122px;animation-delay:.02s!important}
+@keyframes packburst{0%{transform:translate3d(0,0,0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translate3d(var(--dx),var(--dy),0) scale(0);opacity:0}}
+.pack-step{font-family:inherit;letter-spacing:.02em;color:var(--ivory)}
+.pack-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:760px){.pack-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pack-stage{aspect-ratio:1/.68}}
+@media(max-width:380px){.pack-grid{gap:10px}.pack-card{padding:15px 9px!important}.pack-card .emo{font-size:46px!important}}
+.pack-card{appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:linear-gradient(155deg,rgba(247,239,226,.09),rgba(23,16,22,.94) 62%);border:1px solid rgba(216,179,106,.30);border-radius:26px;padding:20px 14px;text-align:center;cursor:pointer;position:relative;overflow:hidden;color:var(--ivory);box-shadow:0 16px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(247,239,226,.12);transition:transform .28s cubic-bezier(.2,.8,.25,1),border-color .28s,opacity .28s;will-change:transform}
+.pack-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(216,179,106,.20),transparent 58%);opacity:.75;pointer-events:none}
+.pack-card:hover{transform:translate3d(0,-5px,0);border-color:rgba(242,221,174,.72)}
+.pack-card:active{transform:translate3d(0,1px,0) scale(.965)}
+.pack-card:focus-visible{outline:2px solid var(--champ2);outline-offset:3px}
+.pack-card.tossed{border-color:var(--sage)}
+.pack-card .emo{font-size:56px;display:block;position:relative;will-change:transform;animation:packfloat 3.6s cubic-bezier(.45,0,.55,1) infinite}
+.pack-card:nth-child(even) .emo{animation-delay:-1.7s}
+@keyframes packfloat{50%{transform:translate3d(0,-6px,0) rotate(2.5deg)}}
+.pack-card b{display:block;margin:9px 0 3px;position:relative}.pack-card small{opacity:.68;position:relative}.pack-card .pp{color:var(--champ);font-weight:900;margin-top:9px;position:relative}
+.fly-item{position:fixed;left:0;top:0;z-index:2000;font-size:50px;line-height:1;pointer-events:none;will-change:transform,opacity;contain:layout style}
+@media(hover:none){.pack-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.pack-ring,.pack-box,.pack-card .emo,.pack-steam,.pack-inbox span,.pack-stage.burst .pack-spark{animation:none!important}.pack-card{transition:none}}
 </style>
 </head>
 <body>
@@ -601,12 +623,12 @@ header{padding-top:var(--sat)}
  <div class="wrap">
   <div class="sec-head center reveal"><div class="eyebrow">📦 Pick. Pack. Devour.</div>
   <h2>Pack Your <em>Box</em></h2><p>Tap a dish, toss in the sides — watch everything fly into your box, packed hot.</p></div>
-  <div class="pack-stage" id="packStage"><div class="pack-ring"></div>
+  <div class="pack-stage" id="packStage"><div class="pack-ring"></div><i class="pack-spark"></i><i class="pack-spark"></i><i class="pack-spark"></i><i class="pack-spark"></i><div class="pack-glow"></div>
    <div class="pack-count" id="packCount">📦 0 in your box</div><div class="pack-steam">♨️</div>
    <div class="pack-inbox" id="packInbox"></div>
    <div class="pack-boxwrap" id="packBoxWrap"><div class="pack-box">📦</div></div></div>
-  <h3 style="margin:18px 0 12px">1. Pick your dish 🍗</h3><div class="pack-grid" id="packMains"></div>
-  <h3 style="margin:24px 0 12px">2. Add your sides 🍟</h3><div class="pack-grid" id="packSides"></div>
+  <h3 class="pack-step" style="margin:18px 0 12px">1. Pick your dish 🍗</h3><div class="pack-grid" id="packMains"></div>
+  <h3 class="pack-step" style="margin:24px 0 12px">2. Add your sides 🍟</h3><div class="pack-grid" id="packSides"></div>
   <div style="text-align:center;margin-top:24px"><button class="btn primary" type="button" onclick="openCart()">🛎️ See my box &amp; order →</button></div>
  </div>
 </section>
@@ -1039,15 +1061,35 @@ $("#packSides").innerHTML=PACK_SIDES.map(packCard).join("");
 function renderPackBox(){const t=totals();const c=$("#packCount");if(!c)return;
 c.textContent=`📦 ${t.count} in your box${t.count?" · "+inr(t.sub):""}`;
 $("#packInbox").innerHTML=t.items.flatMap(i=>Array(Math.min(i.q,3)).fill(`<span>${i.e}</span>`)).slice(0,7).join("");}
-function flyToBox(fromEl,emo,done){const box=$("#packBoxWrap");if(!box||!fromEl){done&&done();return}
-const a=fromEl.getBoundingClientRect(),b=box.getBoundingClientRect();
-const f=document.createElement("div");f.className="fly-item";f.textContent=emo;
-f.style.left=(a.left+a.width/2-23)+"px";f.style.top=(a.top+16)+"px";document.body.appendChild(f);
-requestAnimationFrame(()=>{f.style.left=(b.left+b.width/2-23)+"px";f.style.top=(b.top-36)+"px";f.style.transform="scale(.55) rotate(340deg)"});
-setTimeout(()=>{f.remove();box.classList.remove("packed");void box.offsetWidth;box.classList.add("packed");
-if(navigator.vibrate)navigator.vibrate(25);done&&done()},800);}
-document.addEventListener("click",e=>{const card=e.target.closest("[data-pack]");if(!card)return;
-const name=card.dataset.pack;flyToBox(card,ALL[name].e,()=>{addToCart(name);renderPackBox()});});
+const PACK_REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function flyToBox(fromEl,emo,done){
+ const box=$("#packBoxWrap"),stage=$("#packStage");
+ const finish=()=>{if(box){box.classList.remove("packed");void box.offsetWidth;box.classList.add("packed")}
+  if(stage){stage.classList.remove("burst");void stage.offsetWidth;stage.classList.add("burst");
+   setTimeout(()=>stage.classList.remove("burst"),760)}
+  if(navigator.vibrate)navigator.vibrate(18);done&&done()};
+ if(!box||!fromEl||PACK_REDUCED||!Element.prototype.animate){finish();return}
+ const a=fromEl.getBoundingClientRect(),b=box.getBoundingClientRect();
+ const sx=a.left+a.width/2-25,sy=a.top+18,ex=b.left+b.width/2-25,ey=b.top+b.height*.18;
+ const dx=ex-sx,dy=ey-sy,lift=Math.min(190,Math.max(86,Math.abs(dx)*.34+70));
+ const f=document.createElement("div");f.className="fly-item";f.textContent=emo;f.setAttribute("aria-hidden","true");
+ document.body.appendChild(f);
+ const anim=f.animate([
+  {transform:`translate3d(${sx}px,${sy}px,0) scale(.72) rotate(-8deg)`,opacity:0},
+  {transform:`translate3d(${sx+dx*.18}px,${sy+dy*.10-lift*.55}px,0) scale(1.12) rotate(10deg)`,opacity:1,offset:.28},
+  {transform:`translate3d(${sx+dx*.58}px,${sy+dy*.48-lift}px,0) scale(1.02) rotate(190deg)`,opacity:1,offset:.58},
+  {transform:`translate3d(${sx+dx*.88}px,${sy+dy*.86-lift*.28}px,0) scale(.72) rotate(318deg)`,opacity:1,offset:.84},
+  {transform:`translate3d(${ex}px,${ey}px,0) scale(.38) rotate(360deg)`,opacity:.15}
+ ],{duration:820,easing:"cubic-bezier(.22,.72,.24,1)",fill:"forwards"});
+ anim.onfinish=()=>{f.remove();finish()};
+ anim.oncancel=()=>{f.remove();finish()};
+}
+function tossPack(card){if(!card||card.dataset.tossing)return;const name=card.dataset.pack;if(!ALL[name])return;
+ card.dataset.tossing="1";card.classList.add("tossed");
+ flyToBox(card,ALL[name].e,()=>{addToCart(name);renderPackBox();delete card.dataset.tossing;
+  setTimeout(()=>card.classList.remove("tossed"),520)});}
+document.addEventListener("click",e=>{const card=e.target.closest("[data-pack]");if(card)tossPack(card)});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.("[data-pack]")){e.preventDefault();tossPack(e.target)}});
 const _origRenderCart=renderCart;renderCart=function(){_origRenderCart();renderPackBox()};renderPackBox();
 
 /* drawer + modals */
