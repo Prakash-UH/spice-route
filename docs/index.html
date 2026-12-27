@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Spice Route Kitchen — Fire. Flavour. Feast.</title>
 <meta name="description" content="Spice Route Kitchen — premium restaurant. Biryani, tandoor, Chinese, desserts. Book a table, set your table, order online.">
+<meta name="theme-color" content="#120606">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spice Route">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
 :root{
 --bg:#120606;--bg2:#1d0a08;--panel:#24100c;--panel2:#2e1610;--cream:#f7e8d5;--muted:#c9a98c;
@@ -23,6 +31,40 @@ button{font-family:inherit;cursor:pointer}
 img{max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
 .sans{font-family:Verdana,Geneva,sans-serif}
+/* ===== PWA: service worker, install, bottom nav, my orders ===== */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+let deferredInstall=null;
+const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstall()});
+function showInstall(){if(isStandalone)return;
+try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}
+$("#installText").textContent=isIOS
+?"iPhone: tap Share ⬆️ in Safari, then “Add to Home Screen”. App icon ready!"
+:"Add it to your home screen for one-tap ordering — no Play Store needed.";
+$("#installBtn").textContent=isIOS?"Got It ✓":"Install App";
+setTimeout(()=>$("#installBanner").classList.add("show"),1200);}
+$("#installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();
+try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;
+$("#installBanner").classList.remove("show");}
+else if(isIOS){toast("Safari → Share ⬆️ → Add to Home Screen 📱")}
+else toast("Browser menu ⋮ → Install app / Add to Home screen")};
+$("#installClose").onclick=()=>{$("#installBanner").classList.remove("show");
+try{localStorage.setItem("spiceroute-install-dismissed",String(Date.now()+7*864e5))}catch(e){}};
+if(!isStandalone)showInstall();
+function setNavActive(key){$$("#bottomNav [data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===key))}
+$$("#bottomNav a[data-nav]").forEach(a=>a.addEventListener("click",()=>setNavActive(a.dataset.nav)));
+$("#navCartBtn").onclick=()=>{setNavActive("cart");openCart()};
+function renderMyOrders(){const ords=store.get("spiceroute-orders",[]);
+$("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
+<h4><span>${o.id}</span><span class="pill">${o.status}</span></h4>
+<p>${o.items.map(x=>`${x.n} × ${x.q}`).join(", ")}</p>
+<p>${o.type}${o.schedule?` • ${o.schedule}`:""}${o.table?` • Table ${o.table}`:""}</p>
+<p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
+:'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
+$("#navOrdersBtn").onclick=()=>{setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
+
 /* intro */
 #intro{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#3a120c,#0d0303 70%);
 display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s,visibility .8s}
@@ -411,6 +453,68 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .admin-stats{grid-template-columns:1fr}
 }
 
+
+/* ===== PWA app shell ===== */
+#installBanner{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:130;max-width:560px;margin:auto;
+background:linear-gradient(150deg,#3a160d,#1d0a08);border:1px solid var(--gold);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow);
+display:none;gap:14px;align-items:center;animation:appRise .5s cubic-bezier(.2,.9,.25,1)}
+#installBanner.show{display:flex}
+#installBanner img{width:52px;height:52px;border-radius:14px;flex:0 0 auto}
+#installBanner .txt{flex:1;min-width:0}#installBanner b{display:block;font-size:17px}
+#installBanner p{color:var(--muted);font-size:13.5px;line-height:1.45}
+#installBanner .acts{display:flex;flex-direction:column;gap:8px}
+#installBtn{white-space:nowrap}.install-x{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline}
+@keyframes appRise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
+#bottomNav{display:none}
+.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 18px}
+.choice-card{appearance:none;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--cream);border-radius:18px;
+padding:16px 8px 13px;text-align:center;font-family:inherit;cursor:pointer;transition:.25s;min-height:96px}
+.choice-card .ic{display:block;font-size:30px;margin-bottom:6px;transition:.25s}
+.choice-card b{display:block;font-size:15px}.choice-card small{color:var(--muted);font-size:11.5px;line-height:1.3;display:block;margin-top:3px}
+.choice-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.choice-card:active{transform:scale(.96)}
+.choice-card.active{background:linear-gradient(160deg,rgba(224,68,46,.35),rgba(232,163,61,.22));border-color:var(--gold);
+box-shadow:0 12px 28px rgba(224,68,46,.28)}
+.choice-card.active .ic{transform:scale(1.18) rotate(-4deg)}
+.pay-grid .choice-card{min-height:86px}
+.type-fields{display:none;animation:appRise .35s ease}.type-fields.show{display:block}
+.gateway{background:rgba(0,0,0,.32);border:1px dashed rgba(232,163,61,.45);border-radius:18px;padding:18px;margin:4px 0 18px}
+.gateway h4{font-size:17px;margin-bottom:4px}.gateway .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.gateway-panel{display:none}.gateway-panel.show{display:block;animation:appRise .35s ease}
+.upi-apps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.upi-apps span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12.5px;color:var(--gold2)}
+.qr-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qr-box{width:148px;height:148px;background:#fff;border-radius:16px;padding:12px;display:grid;grid-template-columns:repeat(15,1fr);gap:1px;flex:0 0 auto}
+.qr-box i{background:transparent;border-radius:1px}.qr-box i.on{background:#171717}
+.qr-meta{flex:1;min-width:170px}.qr-meta .amt{font-size:27px;color:var(--gold2);font-weight:bold}
+.verify-ok{color:#b7dfa8;font-size:14px;margin-top:8px;min-height:20px}
+.secure-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:10px}
+.spinner{display:inline-block;width:17px;height:17px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;
+animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
+.order-record{border:1px solid rgba(232,163,61,.18);background:rgba(0,0,0,.28);border-radius:16px;padding:15px;margin-bottom:12px;text-align:left}
+.order-record h4{display:flex;justify-content:space-between;gap:10px}.order-record p{color:var(--muted);font-size:14px;margin-top:5px}
+@media(max-width:920px){
+ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+ #bottomNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:120;
+ background:rgba(24,8,6,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+ padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+ #bottomNav button,#bottomNav a{appearance:none;background:none;border:none;color:var(--muted);font-family:inherit;text-decoration:none;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;letter-spacing:.04em;
+ min-height:52px;border-radius:16px;position:relative;transition:.22s}
+ #bottomNav .ic{font-size:21px;line-height:1;transition:.22s}
+ #bottomNav button.active,#bottomNav a.active{color:var(--gold2);background:rgba(232,163,61,.13)}
+ #bottomNav button.active .ic,#bottomNav a.active .ic{transform:translateY(-2px) scale(1.16)}
+ #bottomNav button:active,#bottomNav a:active{transform:scale(.93)}
+ #navCartCount{position:absolute;top:2px;right:calc(50% - 24px);background:var(--gold);color:#241006;font-size:10.5px;font-weight:bold;
+ min-width:19px;height:19px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+ #toast{bottom:calc(94px + env(safe-area-inset-bottom))}
+}
+@media(max-width:560px){
+ .choice-grid{gap:7px}.choice-card{padding:13px 4px 11px;min-height:90px}.choice-card b{font-size:13.5px}
+ .choice-card small{font-size:10.5px}.qr-wrap{justify-content:center;text-align:center}.qr-meta{min-width:100%}
+ #installBanner{bottom:calc(88px + env(safe-area-inset-bottom));padding:14px}
+ #installBanner img{width:44px;height:44px}
+}
 </style>
 </head>
 <body>
@@ -648,23 +752,105 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <div class="modal" id="checkoutModal"><div class="modal-box" style="text-align:left">
   <span class="big-emoji" style="text-align:center">🍽️</span>
-  <h3 style="text-align:center">Confirm Order</h3>
-  <p style="text-align:center;margin-bottom:20px">Dine-in pre-order or takeaway — kitchen starts on confirmation.</p>
+  <h3 style="text-align:center">Checkout</h3>
+  <p style="text-align:center;margin-bottom:18px">Dine-in, takeaway or home delivery — choose how you want your feast.</p>
   <form id="checkoutForm" novalidate>
-    <div class="field"><label for="coName">Your Name</label><input id="coName" placeholder="e.g. Arun Kumar"></div>
-    <div class="field"><label for="coPhone">Phone</label><input id="coPhone" placeholder="10-digit mobile" inputmode="numeric"></div>
-    <div class="field"><label for="coType">Order Type</label>
-      <select id="coType"><option>Dine-in (pre-order)</option><option>Takeaway</option><option>Home Delivery</option></select></div>
-    <div class="field" id="coAddrWrap" style="display:none"><label for="coAddr">Delivery Address</label>
-      <textarea id="coAddr" rows="2" placeholder="House, street, area"></textarea></div>
-    <div class="field"><label for="coPay">Payment</label>
-      <select id="coPay"><option>UPI (demo)</option><option>Card (demo)</option><option>Pay at Restaurant</option></select></div>
+    <div class="field"><label for="coName">Your Name</label><input id="coName" placeholder="e.g. Arun Kumar" autocomplete="name"></div>
+    <div class="field"><label for="coPhone">Phone</label><input id="coPhone" placeholder="10-digit mobile" inputmode="numeric" autocomplete="tel"></div>
+    <label style="display:block;margin:4px 0 2px;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;font-size:12px">How do you want it?</label>
+    <div class="choice-grid" role="radiogroup" aria-label="Order type">
+      <button class="choice-card active" type="button" data-order-type="Dine-in" role="radio" aria-checked="true"><span class="ic">🍽️</span><b>Dine-In</b><small>At your table</small></button>
+      <button class="choice-card" type="button" data-order-type="Takeaway" role="radio" aria-checked="false"><span class="ic">🥡</span><b>Takeaway</b><small>Pick up &amp; go</small></button>
+      <button class="choice-card" type="button" data-order-type="Home Delivery" role="radio" aria-checked="false"><span class="ic">🛵</span><b>Delivery</b><small>To your door</small></button>
+    </div>
+    <select id="coType" hidden aria-hidden="true" tabindex="-1"><option>Dine-in</option><option>Takeaway</option><option>Home Delivery</option></select>
+    <div class="type-fields show" data-fields="Dine-in">
+      <div class="field"><label for="coTable">Table Number</label><input id="coTable" placeholder="e.g. T-12 (or leave blank if not seated)"></div>
+      <div class="field"><label for="coDineTime">Arrival Time</label>
+        <select id="coDineTime"><option>As soon as possible</option><option>In 30 minutes</option><option>In 1 hour</option><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option></select></div>
+    </div>
+    <div class="type-fields" data-fields="Takeaway">
+      <div class="field"><label for="coPickupTime">Pickup Time</label>
+        <select id="coPickupTime"><option>As soon as possible (~25 min)</option><option>In 45 minutes</option><option>In 1 hour</option><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option></select></div>
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">📍 Pickup counter: Spice Route Kitchen, RS Puram, Coimbatore. Show your Order ID.</p>
+    </div>
+    <div class="type-fields" data-fields="Home Delivery">
+      <div class="field" id="coAddrWrap"><label for="coAddr">Delivery Address</label>
+        <textarea id="coAddr" rows="2" placeholder="House no, street, area" autocomplete="street-address"></textarea></div>
+      <div class="field"><label for="coLandmark">Landmark (optional)</label><input id="coLandmark" placeholder="Near…"></div>
+      <div class="field"><label for="coDeliveryTime">Delivery Time</label>
+        <select id="coDeliveryTime"><option>As soon as possible (~45 min)</option><option>In 1 hour</option><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option></select></div>
+    </div>
+    <label style="display:block;margin:4px 0 2px;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase;font-size:12px">Payment Gateway</label>
+    <div class="choice-grid pay-grid" role="radiogroup" aria-label="Payment method">
+      <button class="choice-card active" type="button" data-pay-method="UPI" role="radio" aria-checked="true"><span class="ic">📱</span><b>UPI</b><small>GPay / PhonePe / Paytm</small></button>
+      <button class="choice-card" type="button" data-pay-method="Card" role="radio" aria-checked="false"><span class="ic">💳</span><b>Card</b><small>Credit / Debit</small></button>
+      <button class="choice-card" type="button" data-pay-method="COD" role="radio" aria-checked="false"><span class="ic">💵</span><b id="codLabel">Pay Later</b><small id="codSub">At restaurant</small></button>
+    </div>
+    <select id="coPay" hidden aria-hidden="true" tabindex="-1"><option>UPI (demo)</option><option>Card (demo)</option><option>Pay at Restaurant</option></select>
+    <div class="gateway">
+      <div class="gateway-panel show" data-gateway="UPI">
+        <h4>Pay via UPI <span class="pill">Demo</span></h4>
+        <p class="sub">Scan the QR with any UPI app, or enter your UPI ID and verify. No real money moves in this demo.</p>
+        <div class="qr-wrap">
+          <div class="qr-box" id="upiQr" aria-label="Demo UPI QR code"></div>
+          <div class="qr-meta">
+            <div class="amt" id="upiAmount">₹0</div>
+            <p style="color:var(--muted);font-size:13.5px">Spice Route Kitchen<br><b style="color:var(--cream)">spiceroute@upi</b> (demo)</p>
+            <div class="upi-apps"><span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span></div>
+            <button class="btn gold" id="upiPaidBtn" type="button">I Have Paid ✓</button>
+          </div>
+        </div>
+        <div class="field" style="margin-top:16px"><label for="coUpiId">Or pay with UPI ID</label>
+          <input id="coUpiId" placeholder="yourname@okhdfcbank" autocomplete="off"></div>
+        <button class="btn" id="upiVerifyBtn" type="button">Verify UPI ID</button>
+        <div class="verify-ok" id="upiVerifyMsg"></div>
+      </div>
+      <div class="gateway-panel" data-gateway="Card">
+        <h4>Pay by Card <span class="pill">Demo</span></h4>
+        <p class="sub">Try test card 4242 4242 4242 4242. Card details are never stored.</p>
+        <div class="field"><label for="coCardNo">Card Number</label><input id="coCardNo" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="field"><label for="coCardExp">Expiry</label><input id="coCardExp" placeholder="MM/YY" inputmode="numeric" autocomplete="cc-exp"></div>
+          <div class="field"><label for="coCardCvv">CVV</label><input id="coCardCvv" placeholder="123" inputmode="numeric" type="password" autocomplete="cc-csc"></div>
+        </div>
+        <div class="field"><label for="coCardName">Name on Card</label><input id="coCardName" placeholder="As printed on card" autocomplete="cc-name"></div>
+      </div>
+      <div class="gateway-panel" data-gateway="COD">
+        <h4 id="codTitle">Pay at Restaurant</h4>
+        <p class="sub" id="codText" style="margin-bottom:0">Pay by cash, card or UPI when you arrive. Your order goes to the kitchen right away.</p>
+      </div>
+      <p class="secure-note">🔒 Demo payment gateway — connect Razorpay / a real UPI ID to accept live payments.</p>
+    </div>
     <div class="detail" id="coSummary"></div>
     <div class="err" id="coErr"></div>
-    <button class="btn primary" type="submit" style="width:100%;justify-content:center;padding:15px">Place Order →</button>
+    <button class="btn primary" id="placeOrderBtn" type="submit" style="width:100%;justify-content:center;padding:15px">Pay &amp; Place Order →</button>
     <button class="btn" data-close-modal type="button" style="width:100%;justify-content:center;padding:13px;margin-top:10px">Back</button>
   </form>
 </div></div>
+
+<div class="modal" id="ordersModal"><div class="modal-box" style="text-align:left">
+  <span class="big-emoji" style="text-align:center">🧾</span>
+  <h3 style="text-align:center">My Orders</h3>
+  <p style="text-align:center;margin-bottom:18px">Orders placed from this phone.</p>
+  <div id="myOrdersList"></div>
+  <button class="btn primary" data-close-modal type="button" style="width:100%;justify-content:center;padding:14px">Close</button>
+</div></div>
+
+<div id="installBanner" role="dialog" aria-label="Install Spice Route app">
+  <img src="icon.svg" alt="">
+  <div class="txt"><b>Install Spice Route App 📱</b><p id="installText">Add it to your home screen for one-tap ordering.</p></div>
+  <div class="acts"><button class="btn gold" id="installBtn" type="button">Install</button>
+  <button class="install-x" id="installClose" type="button">Later</button></div>
+</div>
+
+<nav id="bottomNav" aria-label="App navigation">
+  <a href="#top" data-nav="home" class="active"><span class="ic">🏠</span>Home</a>
+  <a href="#menu" data-nav="menu"><span class="ic">📖</span>Menu</a>
+  <button type="button" id="navCartBtn" data-nav="cart"><span class="ic">🛎️</span>Cart<span id="navCartCount">0</span></button>
+  <button type="button" id="navOrdersBtn" data-nav="orders"><span class="ic">🧾</span>Orders</button>
+  <a href="#book" data-nav="book"><span class="ic">📅</span>Book</a>
+</nav>
 
 <div id="toast"></div>
 
@@ -781,7 +967,7 @@ const c=$("#cartCount");c.classList.remove("pop");void c.offsetWidth;c.classList
 toast(`${ALL[name].e} ${name} added to your table`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(b)addToCart(b.dataset.add);
 if(e.target.closest("[data-close-modal]"))closeModals();});
-function renderCart(){const t=totals();$("#cartCount").textContent=t.count;
+function renderCart(){const t=totals();$("#cartCount").textContent=t.count;const _nb=$("#navCartCount");if(_nb)_nb.textContent=t.count;
 $("#drawerSub").textContent=t.count?`${t.count} plate${t.count>1?"s":""} on your table`:"Your plates, your pace";
 if(!t.items.length){$("#cartBody").innerHTML=`<div class="empty"><span class="emoji">🍽️</span>
 Your table is empty.<br>Open the menu book and set it.</div>`;$("#cartFoot").innerHTML="";return}
@@ -815,27 +1001,79 @@ $$(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModa
 function showSuccess(emoji,title,text,detail){$("#successEmoji").textContent=emoji;$("#successTitle").textContent=title;
 $("#successText").textContent=text;$("#successDetail").innerHTML=detail;$("#successModal").classList.add("open")}
 
-/* checkout */
+/* checkout: order type + payment gateway (demo) */
+let orderType="Dine-in",payMethod="UPI",upiVerified=false,placingOrder=false;
+function drawQr(){const box=$("#upiQr");if(!box||box.children.length)return;
+let seed=987654321;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+let html="";for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+const corner=(r<4&&c<4)||(r<4&&c>10)||(r>10&&c<4);
+const on=corner?((r%3!==1&&c%3!==1)||(r===1&&c===1)||(r===1&&c===13)||(r===13&&c===1)):rnd()>.52;
+html+=`<i class="${on?"on":""}"></i>`;}
+box.innerHTML=html;}
+function syncCheckoutUI(){
+$$("[data-order-type]").forEach(b=>{const on=b.dataset.orderType===orderType;b.classList.toggle("active",on);b.setAttribute("aria-checked",String(on))});
+$$("[data-fields]").forEach(f=>f.classList.toggle("show",f.dataset.fields===orderType));
+$("#coType").value=orderType;
+$$("[data-pay-method]").forEach(b=>{const on=b.dataset.payMethod===payMethod;b.classList.toggle("active",on);b.setAttribute("aria-checked",String(on))});
+$$("[data-gateway]").forEach(f=>f.classList.toggle("show",f.dataset.gateway===payMethod));
+$("#coPay").value=payMethod==="UPI"?"UPI (demo)":payMethod==="Card"?"Card (demo)":"Pay at Restaurant";
+const delivery=orderType==="Home Delivery";
+$("#codLabel").textContent=delivery?"COD":"Pay Later";
+$("#codSub").textContent=delivery?"Cash on delivery":"At restaurant";
+$("#codTitle").textContent=delivery?"Cash on Delivery":"Pay at Restaurant";
+$("#codText").textContent=delivery?"Keep cash ready — pay our rider when your food arrives. UPI at the door works too."
+:"Pay by cash, card or UPI when you arrive. Your order goes to the kitchen right away.";
+const t=totals();$("#upiAmount").textContent=inr(t.total);
+$("#placeOrderBtn").innerHTML=payMethod==="COD"?"Place Order →":`Pay ${inr(t.total)} & Place Order →`;}
+$$("[data-order-type]").forEach(b=>b.onclick=()=>{orderType=b.dataset.orderType;syncCheckoutUI()});
+$$("[data-pay-method]").forEach(b=>b.onclick=()=>{payMethod=b.dataset.payMethod;syncCheckoutUI()});
+$("#upiVerifyBtn").onclick=()=>{const id=$("#coUpiId").value.trim();
+if(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(id)){upiVerified=true;$("#upiVerifyMsg").textContent=`✅ ${id} verified (demo). Tap Pay below.`}
+else{upiVerified=false;$("#upiVerifyMsg").textContent="⚠️ Enter a valid UPI ID like yourname@okhdfcbank"}};
+$("#upiPaidBtn").onclick=()=>{upiVerified=true;$("#upiVerifyMsg").textContent="✅ Payment marked as paid (demo). Tap Pay below.";toast("✅ UPI payment received (demo)")};
+$("#coCardNo").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,16);
+e.target.value=d.replace(/(.{4})/g,"$1 ").trim()});
+$("#coCardExp").addEventListener("input",e=>{const d=e.target.value.replace(/\D/g,"").slice(0,4);
+e.target.value=d.length>2?d.slice(0,2)+"/"+d.slice(2):d});
 function openCheckout(){const t=totals();if(!t.items.length)return;
 $("#coSummary").innerHTML=t.items.map(i=>`<div><span>${i.e} ${i.n} × ${i.q}</span><b>${inr(i.p*i.q)}</b></div>`).join("")
 +`<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:10px"><span>Total (incl. GST${t.delivery?", delivery":""})</span><b style="color:var(--gold2)">${inr(t.total)}</b></div>`;
-closeCart();$("#checkoutModal").classList.add("open")}
-$("#coType").onchange=e=>{$("#coAddrWrap").style.display=e.target.value==="Home Delivery"?"block":"none"};
-$("#checkoutForm").onsubmit=e=>{e.preventDefault();
+drawQr();syncCheckoutUI();closeCart();$("#checkoutModal").classList.add("open")}
+$("#checkoutForm").onsubmit=e=>{e.preventDefault();if(placingOrder)return;
 const name=$("#coName").value.trim(),phone=$("#coPhone").value.replace(/\D/g,"").slice(-10);
-const type=$("#coType").value,pay=$("#coPay").value,addr=$("#coAddr").value.trim();
+const addr=$("#coAddr").value.trim();
 if(name.length<2)return $("#coErr").textContent="Please tell us your name.";
 if(!/^[6-9]\d{9}$/.test(phone))return $("#coErr").textContent="Enter a valid 10-digit mobile number.";
-if(type==="Home Delivery"&&addr.length<8)return $("#coErr").textContent="Please add your delivery address.";
+if(orderType==="Home Delivery"&&addr.length<8)return $("#coErr").textContent="Please add your delivery address.";
+if(payMethod==="UPI"&&!upiVerified)return $("#coErr").textContent="Verify your UPI ID, or scan the QR and tap “I Have Paid”.";
+if(payMethod==="Card"){const no=$("#coCardNo").value.replace(/\D/g,""),exp=$("#coCardExp").value,cvv=$("#coCardCvv").value.trim();
+if(no.length!==16)return $("#coErr").textContent="Enter the 16-digit card number (test: 4242 4242 4242 4242).";
+if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp))return $("#coErr").textContent="Enter card expiry as MM/YY.";
+if(!/^\d{3}$/.test(cvv))return $("#coErr").textContent="Enter the 3-digit CVV.";}
 $("#coErr").textContent="";const t=totals();
-const order={id:"SR"+Date.now().toString().slice(-6),name,phone,type,pay,addr,
+const schedule=orderType==="Dine-in"?$("#coDineTime").value:orderType==="Takeaway"?$("#coPickupTime").value:$("#coDeliveryTime").value;
+const payLabel=payMethod==="UPI"?"UPI (demo)":payMethod==="Card"?"Card (demo)":(orderType==="Home Delivery"?"Cash on Delivery":"Pay at Restaurant");
+const finish=()=>{placingOrder=false;
+const order={id:"SR"+Date.now().toString().slice(-6),name,phone,type:orderType,pay:payLabel,
+paymentStatus:payMethod==="COD"?"Pay later":"Paid (demo)",
+table:orderType==="Dine-in"?($("#coTable").value.trim()||"To be seated"):"",schedule,
+addr:orderType==="Home Delivery"?addr:"",landmark:orderType==="Home Delivery"?$("#coLandmark").value.trim():"",
 items:t.items.map(i=>({n:i.n,q:i.q,p:i.p})),total:t.total,status:"Placed",at:new Date().toISOString()};
 const orders=store.get("spiceroute-orders",[]);orders.unshift(order);store.set("spiceroute-orders",orders);
-cart={};coupon="";saveCart();closeModals();
+cart={};coupon="";upiVerified=false;$("#upiVerifyMsg").textContent="";saveCart();closeModals();
+const eta=orderType==="Home Delivery"?"~45 minutes":orderType==="Takeaway"?"~25 minutes":"At your table";
 showSuccess("🍽️","Order Placed!",`Thank you, ${name.split(" ")[0]}! The kitchen has your order.`,
-`<div><span>Order ID</span><b>${order.id}</b></div><div><span>Type</span><b>${type}</b></div>
-<div><span>Payment</span><b>${pay}</b></div><div><span>Total</span><b>${inr(order.total)}</b></div>
-<div><span>Ready in</span><b>~25 minutes</b></div>`);};
+`<div><span>Order ID</span><b>${order.id}</b></div><div><span>Type</span><b>${order.type}</b></div>
+${order.table?`<div><span>Table</span><b>${order.table}</b></div>`:""}
+<div><span>When</span><b>${schedule}</b></div>
+${order.addr?`<div><span>Deliver to</span><b>${order.addr}</b></div>`:""}
+<div><span>Payment</span><b>${payLabel} • ${order.paymentStatus}</b></div>
+<div><span>Total</span><b>${inr(order.total)}</b></div>
+<div><span>Ready</span><b>${eta}</b></div>`);};
+if(payMethod==="COD"){finish();return}
+placingOrder=true;const btn=$("#placeOrderBtn");btn.disabled=true;
+btn.innerHTML=`<span class="spinner"></span>Processing ${payMethod} payment…`;
+setTimeout(()=>{btn.disabled=false;finish()},1400);};
 
 /* booking */
 (()=>{const sel=$("#bkTime");for(let h=11;h<=22;h++){["00","30"].forEach(m=>{

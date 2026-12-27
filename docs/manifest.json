@@ -1,0 +1,30 @@
+{
+  "background_color": "#120606",
+  "categories": [
+    "food",
+    "shopping"
+  ],
+  "description": "Order dine-in, takeaway or home delivery, book a table and explore the Spice Route Kitchen menu.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "name": "Spice Route Kitchen",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Spice Route",
+  "start_url": "./",
+  "theme_color": "#120606"
+}
