@@ -31,39 +31,6 @@ button{font-family:inherit;cursor:pointer}
 img{max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
 .sans{font-family:Verdana,Geneva,sans-serif}
-/* ===== PWA: service worker, install, bottom nav, my orders ===== */
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
-addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
-let deferredInstall=null;
-const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstall()});
-function showInstall(){if(isStandalone)return;
-try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}
-$("#installText").textContent=isIOS
-?"iPhone: tap Share ⬆️ in Safari, then “Add to Home Screen”. App icon ready!"
-:"Add it to your home screen for one-tap ordering — no Play Store needed.";
-$("#installBtn").textContent=isIOS?"Got It ✓":"Install App";
-setTimeout(()=>$("#installBanner").classList.add("show"),1200);}
-$("#installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();
-try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;
-$("#installBanner").classList.remove("show");}
-else if(isIOS){toast("Safari → Share ⬆️ → Add to Home Screen 📱")}
-else toast("Browser menu ⋮ → Install app / Add to Home screen")};
-$("#installClose").onclick=()=>{$("#installBanner").classList.remove("show");
-try{localStorage.setItem("spiceroute-install-dismissed",String(Date.now()+7*864e5))}catch(e){}};
-if(!isStandalone)showInstall();
-function setNavActive(key){$$("#bottomNav [data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===key))}
-$$("#bottomNav a[data-nav]").forEach(a=>a.addEventListener("click",()=>setNavActive(a.dataset.nav)));
-$("#navCartBtn").onclick=()=>{setNavActive("cart");openCart()};
-function renderMyOrders(){const ords=store.get("spiceroute-orders",[]);
-$("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
-<h4><span>${o.id}</span><span class="pill">${o.status}</span></h4>
-<p>${o.items.map(x=>`${x.n} × ${x.q}`).join(", ")}</p>
-<p>${o.type}${o.schedule?` • ${o.schedule}`:""}${o.table?` • Table ${o.table}`:""}</p>
-<p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
-:'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
-$("#navOrdersBtn").onclick=()=>{setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
 
 /* intro */
 #intro{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#3a120c,#0d0303 70%);
@@ -515,6 +482,28 @@ animation:spin .7s linear infinite;vertical-align:-3px;margin-right:8px}
  #installBanner{bottom:calc(88px + env(safe-area-inset-bottom));padding:14px}
  #installBanner img{width:44px;height:44px}
 }
+
+/* ===== iPhone PWA safe-area fix ===== */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--bottom-nav-h:72px}
+header{padding-top:var(--sat)}
+#progressBar{top:var(--sat)}
+.hero{padding-top:calc(130px + var(--sat))}
+@media(max-width:920px){
+ .hero{padding-top:calc(118px + var(--sat))}
+ body{padding-bottom:calc(var(--bottom-nav-h) + var(--sab) + 16px)}
+ main{padding-bottom:calc(var(--bottom-nav-h) + var(--sab))}
+ #bottomNav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:999;pointer-events:auto;
+  min-height:calc(var(--bottom-nav-h) + var(--sab));height:calc(var(--bottom-nav-h) + var(--sab));
+  padding:6px 6px calc(6px + var(--sab));align-items:stretch;background:rgba(24,8,6,.97)}
+ #bottomNav button,#bottomNav a{min-height:60px;pointer-events:auto;touch-action:manipulation}
+ #bottomNav .ic{font-size:22px}
+ #installBanner{bottom:calc(var(--bottom-nav-h) + var(--sab) + 14px);z-index:998}
+ #toast{bottom:calc(var(--bottom-nav-h) + var(--sab) + 16px)}
+}
+@media(max-width:680px){.hero{padding-top:calc(108px + var(--sat))}}
+#toast{opacity:0;visibility:hidden;pointer-events:none}
+#toast.show{opacity:1;visibility:visible}
+#toast:empty{display:none}
 </style>
 </head>
 <body>
@@ -1177,6 +1166,41 @@ $$("#mainNav a").forEach(a=>a.onclick=()=>{$("#mainNav").classList.remove("open"
 /* intro */
 setTimeout(()=>$("#intro").classList.add("hide"),1900);
 $("#intro").addEventListener("click",()=>$("#intro").classList.add("hide"));
+
+/* PWA */
+/* ===== PWA: service worker, install, bottom nav, my orders ===== */
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
+let deferredInstall=null;
+const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstall()});
+function showInstall(){if(isStandalone)return;
+try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}
+$("#installText").textContent=isIOS
+?"iPhone: tap Share ⬆️ in Safari, then “Add to Home Screen”. App icon ready!"
+:"Add it to your home screen for one-tap ordering — no Play Store needed.";
+$("#installBtn").textContent=isIOS?"Got It ✓":"Install App";
+setTimeout(()=>$("#installBanner").classList.add("show"),1200);}
+$("#installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();
+try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;
+$("#installBanner").classList.remove("show");}
+else if(isIOS){toast("Safari → Share ⬆️ → Add to Home Screen 📱")}
+else toast("Browser menu ⋮ → Install app / Add to Home screen")};
+$("#installClose").onclick=()=>{$("#installBanner").classList.remove("show");
+try{localStorage.setItem("spiceroute-install-dismissed",String(Date.now()+7*864e5))}catch(e){}};
+if(!isStandalone)showInstall();
+function setNavActive(key){$$("#bottomNav [data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===key))}
+$$("#bottomNav a[data-nav]").forEach(a=>a.addEventListener("click",()=>setNavActive(a.dataset.nav)));
+$("#navCartBtn").onclick=()=>{setNavActive("cart");openCart()};
+function renderMyOrders(){const ords=store.get("spiceroute-orders",[]);
+$("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
+<h4><span>${o.id}</span><span class="pill">${o.status}</span></h4>
+<p>${o.items.map(x=>`${x.n} × ${x.q}`).join(", ")}</p>
+<p>${o.type}${o.schedule?` • ${o.schedule}`:""}${o.table?` • Table ${o.table}`:""}</p>
+<p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
+:'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
+$("#navOrdersBtn").onclick=()=>{setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
 </script>
 </body>
 </html>
