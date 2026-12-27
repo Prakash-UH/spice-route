@@ -1,7 +1,7 @@
 "use strict";
 
-const CACHE = "spice-route-v1";
-const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "spice-route-v2";
+const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

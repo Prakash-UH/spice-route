@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Spice Route">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <style>
 :root{
@@ -430,7 +431,9 @@ display:none;gap:14px;align-items:center;animation:appRise .5s cubic-bezier(.2,.
 #installBanner .txt{flex:1;min-width:0}#installBanner b{display:block;font-size:17px}
 #installBanner p{color:var(--muted);font-size:13.5px;line-height:1.45}
 #installBanner .acts{display:flex;flex-direction:column;gap:8px}
-#installBtn{white-space:nowrap}.install-x{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline}
+#installBtn{white-space:nowrap}
+.install-app-btn{border-color:var(--gold);color:var(--gold2);background:rgba(232,163,61,.12);justify-content:center}
+.install-app-btn[hidden]{display:none!important}.install-x{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline}
 @keyframes appRise{from{opacity:0;transform:translateY(26px) scale(.97)}to{opacity:1;transform:none}}
 #bottomNav{display:none}
 .choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 18px}
@@ -547,6 +550,7 @@ header{padding-top:var(--sat)}
       <div class="hero-cta">
         <a class="btn primary" href="#menu">📖 Open the Menu Book</a>
         <a class="btn gold" href="#book">Reserve Your Table</a>
+        <button class="btn install-app-btn" id="installAppBtn" type="button">📱 Install App</button>
       </div>
       <div class="hero-stats">
         <div><b data-count="48">0</b><span>Dishes</span></div>
@@ -1180,18 +1184,24 @@ let deferredInstall=null;
 const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstall()});
-function showInstall(){if(isStandalone)return;
-try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}
+addEventListener("appinstalled",()=>{deferredInstall=null;$("#installBanner").classList.remove("show");
+const b=$("#installAppBtn");if(b)b.hidden=true;toast("Spice Route app installed ✓")});
+function showInstall(force){if(isStandalone)return;
+if(!force){try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}}
 $("#installText").textContent=isIOS
 ?"iPhone: tap Share ⬆️ in Safari, then “Add to Home Screen”. App icon ready!"
-:"Add it to your home screen for one-tap ordering — no Play Store needed.";
+:"Add it to your home screen for one-tap ordering — no Play Store / App Store needed.";
 $("#installBtn").textContent=isIOS?"Got It ✓":"Install App";
-setTimeout(()=>$("#installBanner").classList.add("show"),1200);}
-$("#installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();
-try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;
-$("#installBanner").classList.remove("show");}
-else if(isIOS){toast("Safari → Share ⬆️ → Add to Home Screen 📱")}
-else toast("Browser menu ⋮ → Install app / Add to Home screen")};
+setTimeout(()=>$("#installBanner").classList.add("show"),force?0:1200);}
+async function triggerInstall(){if(isStandalone){toast("App already installed ✓");return}
+if(deferredInstall){const promptEvent=deferredInstall;deferredInstall=null;
+promptEvent.prompt();try{await promptEvent.userChoice}catch(e){}
+$("#installBanner").classList.remove("show");return}
+showInstall(true);
+toast(isIOS?"Safari → Share ⬆️ → Add to Home Screen 📱":"Chrome menu ⋮ → Install app / Add to Home screen 📱");}
+$("#installBtn").onclick=triggerInstall;
+const installAppBtn=$("#installAppBtn");
+if(installAppBtn){if(isStandalone)installAppBtn.hidden=true;installAppBtn.onclick=triggerInstall;}
 $("#installClose").onclick=()=>{$("#installBanner").classList.remove("show");
 try{localStorage.setItem("spiceroute-install-dismissed",String(Date.now()+7*864e5))}catch(e){}};
 if(!isStandalone)showInstall();
