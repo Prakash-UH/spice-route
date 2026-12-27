@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Spice Route Kitchen — Fire. Flavour. Feast.</title>
-<meta name="description" content="Spice Route Kitchen — premium restaurant. Biryani, tandoor, Chinese, desserts. Book a table, set your table, order online.">
+<title>Spice Restaurant — Fire. Flavour. Feast.</title>
+<meta name="description" content="Spice Restaurant — premium restaurant. Biryani, tandoor, Chinese, desserts. Book a table, set your table, order online.">
 <meta name="theme-color" content="#120606">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Spice Route">
+<meta name="apple-mobile-web-app-title" content="Spice Restaurant">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
@@ -513,13 +513,37 @@ header{padding-top:var(--sat)}
 #toast{opacity:0;visibility:hidden;pointer-events:none}
 #toast.show{opacity:1;visibility:visible}
 #toast:empty{display:none}
+
+/* pack-your-box animation */
+.pack-stage{position:relative;margin:6px auto 22px;width:min(92vw,460px);aspect-ratio:1/.8;background:radial-gradient(circle at 50% 68%,rgba(255,106,0,.35),rgba(20,8,5,.9) 72%);border:1px solid rgba(232,163,61,.35);border-radius:32px;overflow:hidden}
+.pack-ring{position:absolute;left:50%;top:58%;width:260px;height:260px;transform:translate(-50%,-50%);border:2px dashed rgba(232,163,61,.4);border-radius:50%;animation:packspin 18s linear infinite}
+@keyframes packspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pack-boxwrap{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);text-align:center}
+.pack-box{font-size:clamp(96px,28vw,128px);line-height:1;filter:drop-shadow(0 24px 24px rgba(0,0,0,.6));animation:packbob 2.6s ease-in-out infinite}
+@keyframes packbob{50%{transform:translateY(-8px) rotate(-2deg)}}
+.pack-boxwrap.packed .pack-box{animation:packbounce .7s ease}
+@keyframes packbounce{30%{transform:scale(1.16,.78)}60%{transform:scale(.92,1.14)}}
+.pack-inbox{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);display:flex;font-size:36px;min-height:42px;z-index:2}
+.pack-inbox span{animation:packdrop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes packdrop{from{transform:translateY(-90px) scale(.4);opacity:0}}
+.pack-count{position:absolute;top:14px;left:14px;background:#fff7ed;color:#241006;font-weight:800;padding:8px 13px;border-radius:999px;font-size:13px;z-index:3}
+.pack-steam{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);font-size:24px;animation:packsteam 2s infinite}
+@keyframes packsteam{50%{transform:translate(-50%,-14px);opacity:.35}}
+.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.pack-grid{grid-template-columns:repeat(4,1fr)}}
+.pack-card{background:linear-gradient(160deg,rgba(255,106,0,.16),rgba(20,8,5,.9));border:1px solid rgba(232,163,61,.3);border-radius:24px;padding:18px 14px;text-align:center;cursor:pointer;transition:.25s;position:relative}
+.pack-card:active{transform:scale(.95)}.pack-card:hover{transform:translateY(-4px);border-color:#ff6a00}
+.pack-card .emo{font-size:56px;display:block;animation:packfloat 3s ease-in-out infinite}
+@keyframes packfloat{50%{transform:translateY(-6px) rotate(3deg)}}
+.pack-card b{display:block;margin:8px 0 3px}.pack-card small{opacity:.68}.pack-card .pp{color:#e8a33d;font-weight:900;margin-top:8px}
+.fly-item{position:fixed;z-index:2000;font-size:46px;pointer-events:none;transition:all .78s cubic-bezier(.2,.8,.3,1);filter:drop-shadow(0 12px 14px rgba(0,0,0,.55))}
 </style>
 </head>
 <body>
 <div id="progressBar"></div>
 <div id="intro" aria-hidden="true">
   <div class="flame">🔥</div>
-  <h1>Spice Route</h1>
+  <h1>Spice Restaurant</h1>
   <p>Kitchen &nbsp;•&nbsp; Est. Coimbatore</p>
   <div class="bar"><i></i></div>
 </div>
@@ -528,7 +552,7 @@ header{padding-top:var(--sat)}
   <div class="nav">
     <a class="logo" href="#top">Spice <span>Route</span><small>Kitchen</small></a>
     <nav id="mainNav">
-      <a href="#specials">Specials</a><a href="#menu">Menu Book</a><a href="#signature">Signature</a>
+      <a href="#packbox">Pack a Box</a><a href="#specials">Specials</a><a href="#menu">Menu Book</a><a href="#signature">Signature</a>
       <a href="#story">Our Story</a><a href="#reviews">Reviews</a><a href="#book">Book a Table</a>
     </nav>
     <div class="nav-actions">
@@ -547,7 +571,7 @@ header{padding-top:var(--sat)}
     <div>
       <div class="eyebrow">🔥 Fire • Flavour • Feast</div>
       <h1>Taste the<br><span class="outline">Journey,</span><br><span class="grad">Feel the Fire.</span></h1>
-      <p class="lead">From smoky tandoor nights to dum biryani sealed with dough — every plate at Spice Route Kitchen travels a thousand miles of spice roads to reach your table.</p>
+      <p class="lead">From smoky tandoor nights to dum biryani sealed with dough — every plate at Spice Restaurant travels a thousand miles of spice roads to reach your table.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#menu">📖 Open the Menu Book</a>
         <a class="btn gold" href="#book">Reserve Your Table</a>
@@ -570,6 +594,22 @@ header{padding-top:var(--sat)}
 </div>
 
 <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+
+<!-- PACK YOUR BOX -->
+<section id="packbox" style="padding-top:20px">
+ <div class="wrap">
+  <div class="sec-head center reveal"><div class="eyebrow">📦 Pick. Pack. Devour.</div>
+  <h2>Pack Your <em>Box</em></h2><p>Tap a dish, toss in the sides — watch everything fly into your box, packed hot.</p></div>
+  <div class="pack-stage" id="packStage"><div class="pack-ring"></div>
+   <div class="pack-count" id="packCount">📦 0 in your box</div><div class="pack-steam">♨️</div>
+   <div class="pack-inbox" id="packInbox"></div>
+   <div class="pack-boxwrap" id="packBoxWrap"><div class="pack-box">📦</div></div></div>
+  <h3 style="margin:18px 0 12px">1. Pick your dish 🍗</h3><div class="pack-grid" id="packMains"></div>
+  <h3 style="margin:24px 0 12px">2. Add your sides 🍟</h3><div class="pack-grid" id="packSides"></div>
+  <div style="text-align:center;margin-top:24px"><button class="btn primary" type="button" onclick="openCart()">🛎️ See my box &amp; order →</button></div>
+ </div>
+</section>
 
 <!-- SPECIALS -->
 <section id="specials">
@@ -596,7 +636,7 @@ header{padding-top:var(--sat)}
       <p>Six chapters of flavour. Tap a chapter, pick your plates, set your table.</p>
     </div>
     <div class="book reveal">
-      <div class="book-head"><h3>Spice Route Kitchen</h3><p>Menu • Prices include taxes</p></div>
+      <div class="book-head"><h3>Spice Restaurant</h3><p>Menu • Prices include taxes</p></div>
       <div class="tabs" id="menuTabs"></div>
       <div class="menu-grid" id="menuGrid"></div>
     </div>
@@ -654,7 +694,7 @@ header{padding-top:var(--sat)}
     <div class="book-grid">
       <div class="reveal">
         <div class="info-card"><h3>📍 Find Us</h3>
-          <p>42, Spice Route Lane, RS Puram,<br>Coimbatore — 641002<br>📞 +91 98765 43210<br>✉️ hello@spiceroute.kitchen</p></div>
+          <p>42, Spice Restaurant Lane, RS Puram,<br>Coimbatore — 641002<br>📞 +91 98765 43210<br>✉️ hello@spiceroute.kitchen</p></div>
         <div class="info-card"><h3>🕐 Kitchen Hours</h3>
           <ul><li>Mon – Thu <b>11 AM – 11 PM</b></li><li>Fri – Sat <b>11 AM – 12 AM</b></li><li>Sunday <b>10 AM – 11 PM</b></li></ul></div>
         <div class="info-card"><h3>🎉 Good to Know</h3>
@@ -711,12 +751,12 @@ header{padding-top:var(--sat)}
   <div class="wrap">
     <div class="mega reveal">Come Hungry.<br><em>Leave Happy.</em></div>
     <div class="foot-grid">
-      <div><h4>Spice Route Kitchen</h4><p>Fire, flavour and a thousand-mile journey on every plate.</p></div>
+      <div><h4>Spice Restaurant</h4><p>Fire, flavour and a thousand-mile journey on every plate.</p></div>
       <div><h4>Explore</h4><a href="#specials">Weekly Specials</a><a href="#menu">Menu Book</a><a href="#signature">Signature Plates</a><a href="#book">Book a Table</a></div>
-      <div><h4>Visit</h4><p>42, Spice Route Lane<br>RS Puram, Coimbatore<br>+91 98765 43210</p></div>
+      <div><h4>Visit</h4><p>42, Spice Restaurant Lane<br>RS Puram, Coimbatore<br>+91 98765 43210</p></div>
       <div><h4>Hours</h4><p>Mon–Thu 11–11<br>Fri–Sat 11–12<br>Sun 10–11</p></div>
     </div>
-    <div class="copy">© 2026 Spice Route Kitchen • Demo website • Prices in ₹, taxes included</div>
+    <div class="copy">© 2026 Spice Restaurant • Demo website • Prices in ₹, taxes included</div>
   </div>
 </footer>
 
@@ -771,7 +811,7 @@ header{padding-top:var(--sat)}
     <div class="type-fields" data-fields="Takeaway">
       <div class="field"><label for="coPickupTime">Pickup Time</label>
         <select id="coPickupTime"><option>As soon as possible (~25 min)</option><option>In 45 minutes</option><option>In 1 hour</option><option>7:00 PM</option><option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option></select></div>
-      <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">📍 Pickup counter: Spice Route Kitchen, RS Puram, Coimbatore. Show your Order ID.</p>
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:14px">📍 Pickup counter: Spice Restaurant, RS Puram, Coimbatore. Show your Order ID.</p>
     </div>
     <div class="type-fields" data-fields="Home Delivery">
       <div class="field" id="coAddrWrap"><label for="coAddr">Delivery Address</label>
@@ -795,7 +835,7 @@ header{padding-top:var(--sat)}
           <div class="qr-box" id="upiQr" aria-label="Demo UPI QR code"></div>
           <div class="qr-meta">
             <div class="amt" id="upiAmount">₹0</div>
-            <p style="color:var(--muted);font-size:13.5px">Spice Route Kitchen<br><b style="color:var(--cream)">spiceroute@upi</b> (demo)</p>
+            <p style="color:var(--muted);font-size:13.5px">Spice Restaurant<br><b style="color:var(--cream)">spiceroute@upi</b> (demo)</p>
             <div class="upi-apps"><span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span></div>
             <button class="btn gold" id="upiPaidBtn" type="button">I Have Paid ✓</button>
           </div>
@@ -836,9 +876,9 @@ header{padding-top:var(--sat)}
   <button class="btn primary" data-close-modal type="button" style="width:100%;justify-content:center;padding:14px">Close</button>
 </div></div>
 
-<div id="installBanner" role="dialog" aria-label="Install Spice Route app">
+<div id="installBanner" role="dialog" aria-label="Install Spice Restaurant app">
   <img src="icon.svg" alt="">
-  <div class="txt"><b>Install Spice Route App 📱</b><p id="installText">Add it to your home screen for one-tap ordering.</p></div>
+  <div class="txt"><b>Install Spice Restaurant App 📱</b><p id="installText">Add it to your home screen for one-tap ordering.</p></div>
   <div class="acts"><button class="btn gold" id="installBtn" type="button">Install</button>
   <button class="install-x" id="installClose" type="button">Later</button></div>
 </div>
@@ -989,6 +1029,26 @@ if(COUPONS[code]&&COUPONS[code].off(totals().sub)>0){coupon=code;toast(`🎉 ${c
 else{coupon="";toast("That coupon does not work on this table")}saveCart()};
 $("#checkoutBtn").onclick=openCheckout;}
 renderCart();
+
+/* pack-your-box: flying ingredients */
+const PACK_MAINS=["Chicken Dum Biryani","Chilli Chicken Dry","Chicken Tikka","Hakka Noodles Chicken"];
+const PACK_SIDES=["Garlic Naan","Butter Naan","Virgin Mint Mojito","Gulab Jamun (4 pc)"];
+function packCard(n){const i=ALL[n];return `<div class="pack-card" data-pack="${n}" role="button" tabindex="0" aria-label="Add ${n} to box"><span class="emo">${i.e}</span><b>${n}</b><small>${i.d}</small><div class="pp">${inr(i.p)} · Tap to toss in</div></div>`}
+$("#packMains").innerHTML=PACK_MAINS.map(packCard).join("");
+$("#packSides").innerHTML=PACK_SIDES.map(packCard).join("");
+function renderPackBox(){const t=totals();const c=$("#packCount");if(!c)return;
+c.textContent=`📦 ${t.count} in your box${t.count?" · "+inr(t.sub):""}`;
+$("#packInbox").innerHTML=t.items.flatMap(i=>Array(Math.min(i.q,3)).fill(`<span>${i.e}</span>`)).slice(0,7).join("");}
+function flyToBox(fromEl,emo,done){const box=$("#packBoxWrap");if(!box||!fromEl){done&&done();return}
+const a=fromEl.getBoundingClientRect(),b=box.getBoundingClientRect();
+const f=document.createElement("div");f.className="fly-item";f.textContent=emo;
+f.style.left=(a.left+a.width/2-23)+"px";f.style.top=(a.top+16)+"px";document.body.appendChild(f);
+requestAnimationFrame(()=>{f.style.left=(b.left+b.width/2-23)+"px";f.style.top=(b.top-36)+"px";f.style.transform="scale(.55) rotate(340deg)"});
+setTimeout(()=>{f.remove();box.classList.remove("packed");void box.offsetWidth;box.classList.add("packed");
+if(navigator.vibrate)navigator.vibrate(25);done&&done()},800);}
+document.addEventListener("click",e=>{const card=e.target.closest("[data-pack]");if(!card)return;
+const name=card.dataset.pack;flyToBox(card,ALL[name].e,()=>{addToCart(name);renderPackBox()});});
+const _origRenderCart=renderCart;renderCart=function(){_origRenderCart();renderPackBox()};renderPackBox();
 
 /* drawer + modals */
 function openCart(){$("#cartDrawer").classList.add("open");$("#overlay").classList.add("open")}
@@ -1186,7 +1246,7 @@ const isStandalone=matchMedia("(display-mode: standalone)").matches||navigator.s
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;showInstall()});
 addEventListener("appinstalled",()=>{deferredInstall=null;$("#installBanner").classList.remove("show");
-const b=$("#installAppBtn");if(b)b.hidden=true;toast("Spice Route app installed ✓")});
+const b=$("#installAppBtn");if(b)b.hidden=true;toast("Spice Restaurant app installed ✓")});
 function showInstall(force){if(isStandalone)return;
 if(!force){try{if(+localStorage.getItem("spiceroute-install-dismissed")>Date.now())return}catch(e){}}
 $("#installText").textContent=isIOS
