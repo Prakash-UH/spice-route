@@ -499,6 +499,11 @@ header{padding-top:var(--sat)}
  #bottomNav .ic{font-size:22px}
  #installBanner{bottom:calc(var(--bottom-nav-h) + var(--sab) + 14px);z-index:998}
  #toast{bottom:calc(var(--bottom-nav-h) + var(--sab) + 16px)}
+ /* bottom nav stays tappable above cart drawer (150) + overlay (140) */
+ #bottomNav{z-index:1000}
+ .drawer{padding-bottom:calc(var(--bottom-nav-h) + var(--sab))}
+ .overlay{pointer-events:none}
+ .overlay.open{pointer-events:auto}
 }
 @media(max-width:680px){.hero{padding-top:calc(108px + var(--sat))}}
 #toast{opacity:0;visibility:hidden;pointer-events:none}
@@ -1191,8 +1196,14 @@ $("#installClose").onclick=()=>{$("#installBanner").classList.remove("show");
 try{localStorage.setItem("spiceroute-install-dismissed",String(Date.now()+7*864e5))}catch(e){}};
 if(!isStandalone)showInstall();
 function setNavActive(key){$$("#bottomNav [data-nav]").forEach(el=>el.classList.toggle("active",el.dataset.nav===key))}
-$$("#bottomNav a[data-nav]").forEach(a=>a.addEventListener("click",()=>setNavActive(a.dataset.nav)));
-$("#navCartBtn").onclick=()=>{setNavActive("cart");openCart()};
+function closeOverlays(){closeCart();closeModals()}
+$$("#bottomNav a[data-nav]").forEach(a=>a.addEventListener("click",e=>{
+e.preventDefault();closeOverlays();setNavActive(a.dataset.nav);
+const target=document.querySelector(a.getAttribute("href"));
+if(target)requestAnimationFrame(()=>target.scrollIntoView({behavior:"smooth",block:"start"}));
+else window.scrollTo({top:0,behavior:"smooth"});
+history.replaceState(null,"",a.getAttribute("href"));}));
+$("#navCartBtn").onclick=()=>{closeModals();setNavActive("cart");openCart()};
 function renderMyOrders(){const ords=store.get("spiceroute-orders",[]);
 $("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
 <h4><span>${o.id}</span><span class="pill">${o.status}</span></h4>
@@ -1200,7 +1211,7 @@ $("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
 <p>${o.type}${o.schedule?` • ${o.schedule}`:""}${o.table?` • Table ${o.table}`:""}</p>
 <p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
 :'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
-$("#navOrdersBtn").onclick=()=>{setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
+$("#navOrdersBtn").onclick=()=>{closeCart();setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
 </script>
 </body>
 </html>
