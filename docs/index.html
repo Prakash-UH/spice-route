@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Spice Route Kitchen — Fire. Flavour. Feast.</title>
 <meta name="description" content="Spice Route Kitchen — premium restaurant. Biryani, tandoor, Chinese, desserts. Book a table, set your table, order online.">
 <style>
@@ -278,6 +278,139 @@ border:1px solid var(--gold);color:var(--cream);padding:14px 26px;border-radius:
 .hero{padding-top:110px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+
+/* ===== Responsive + animation hardening (mobile-first fixes) ===== */
+html,body{max-width:100%;overflow-x:clip}
+body{-webkit-tap-highlight-color:transparent;text-size-adjust:100%}
+.wrap,.hero-grid,.book-grid,.split,.admin-cols,.specials,.sig-grid,.testi-grid,.menu-grid,.foot-grid{min-width:0}
+.hero-grid>*,.book-grid>*,.split>*,.admin-cols>*,.specials>*,.sig-grid>*,.testi-grid>*,.menu-grid>*,.foot-grid>*{min-width:0}
+h1,h2,h3,h4,p,a,button{overflow-wrap:break-word}
+.hero h1{font-size:clamp(2.65rem,11.5vw,7.375rem)}
+.sec-head h2{font-size:clamp(2rem,8.5vw,4rem)}
+footer .mega{font-size:clamp(2.35rem,10.5vw,6.5rem)}
+#intro h1{font-size:clamp(2.1rem,10vw,5.25rem);padding-inline:16px}
+.split-card .big{font-size:clamp(2.5rem,10vw,4.75rem)}
+.book-head h3{font-size:clamp(1.45rem,6.5vw,2.625rem);letter-spacing:.12em}
+/* stronger, compositor-friendly motion (translate/rotate keep 3D tilt transform free) */
+@keyframes floaty{0%,100%{translate:0 0;rotate:-1deg}50%{translate:0 -18px;rotate:1.2deg}}
+@keyframes floatySoft{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.dish-card{will-change:translate}
+.sig .emoji,.special .emoji{display:inline-block;animation:floatySoft 4.5s ease-in-out infinite}
+.special:nth-child(2) .emoji,.sig:nth-child(2) .emoji{animation-delay:.7s}
+.special:nth-child(3) .emoji,.sig:nth-child(3) .emoji{animation-delay:1.3s}
+.marquee{max-width:100vw}
+.marquee-track{width:max-content;max-width:none;will-change:transform}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.reveal{transform:translateY(42px) scale(.985);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.25,1);transition-delay:var(--reveal-delay,0ms)}
+.reveal.in{transform:none}
+/* stagger groups even before JS assigns delays */
+.specials>.reveal:nth-child(2),.sig-grid>.reveal:nth-child(2),.testi-grid>.reveal:nth-child(2),.split>.reveal:nth-child(2){--reveal-delay:120ms}
+.specials>.reveal:nth-child(3),.sig-grid>.reveal:nth-child(3),.testi-grid>.reveal:nth-child(3){--reveal-delay:240ms}
+/* touch targets + tap feedback everywhere */
+.btn,.tab,.add-btn{min-height:44px}
+.btn{justify-content:center}
+.btn:active,.tab:active,.add-btn:active,.qty button:active,.burger:active,.x:active{transform:scale(.95)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.qty button{width:40px;height:40px;flex:0 0 40px}
+.x{width:44px;height:44px;flex:0 0 44px}
+.burger{min-width:44px;min-height:44px}
+.field input,.field select,.field textarea,.coupon input,.record select{font-size:16px;min-height:48px}
+.record select{min-height:44px}
+.nav nav a{padding:8px 2px}
+@media(hover:none){
+  .special:hover,.testi:hover,.split-card:hover,.menu-item:hover{transform:none}
+  .btn:hover{transform:none}
+}
+@media(max-width:920px){
+  .wrap{padding-inline:18px}
+  section{padding:72px 0}
+  .hero{min-height:auto;padding:118px 0 64px}
+  .hero-visual{min-height:0}
+  .nav{padding:12px 16px;gap:10px}
+  .nav nav{max-height:calc(100svh - 72px);overflow-y:auto}
+  .nav nav a{min-height:44px;display:flex;align-items:center}
+  .tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:4px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto}
+}
+@media(max-width:680px){
+  .wrap{padding-inline:16px}
+  section{padding:60px 0}
+  .logo{font-size:18px;letter-spacing:.08em;white-space:nowrap}
+  .logo small{letter-spacing:.38em}
+  .nav{gap:7px}
+  .nav-actions{gap:7px;margin-left:auto}
+  .nav .btn{padding:10px 12px;font-size:11px;letter-spacing:.06em}
+  /* icon-only header actions so logo + admin + cart + burger fit 375px */
+  #adminBtn,#cartBtn{font-size:0;min-width:44px;padding:10px}
+  #adminBtn::before{content:"🔐";font-size:17px}
+  #cartBtn::before{content:"🛎️";font-size:17px}
+  .hero{padding:104px 0 52px}
+  .eyebrow{letter-spacing:.3em;font-size:11px}
+  .hero p.lead{font-size:16.5px}
+  .hero-cta{display:grid;grid-template-columns:1fr;gap:11px}
+  .hero-cta .btn{width:100%;padding:14px 16px}
+  .hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin-top:34px}
+  .hero-stats b{font-size:26px}
+  /* hero dish cards truly stack instead of absolute overlap */
+  .hero-visual{display:grid;grid-template-columns:1fr;gap:16px;perspective:none;margin-top:8px}
+  .ring{display:none}
+  .dish-card,.dc1,.dc2,.dc3{position:relative;inset:auto;width:100%;max-width:100%;padding:20px}
+  .dish-card .emoji,.dc3 .emoji{font-size:56px}
+  .marquee{transform:none;padding:12px 0}
+  .marquee-track{font-size:15px;letter-spacing:.22em;animation-duration:20s}
+  .marquee-track span{margin:0 18px}
+  .specials,.sig-grid,.testi-grid,.form-row,.admin-cols{grid-template-columns:1fr}
+  .countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+  .countdown div{min-width:0;padding:10px 4px}
+  .countdown b{font-size:23px}
+  .countdown span{letter-spacing:.16em}
+  .book{padding:22px 16px;border-radius:24px}
+  .menu-item{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px 12px;padding:15px 8px}
+  .menu-item .emoji{font-size:34px}
+  .menu-item h4{flex-wrap:wrap;gap:4px 8px;font-size:17.5px}
+  .menu-item h4 .dots{display:none}
+  .menu-item .add-btn{grid-column:2;justify-self:start;padding:10px 18px}
+  .special,.sig,.testi{padding:24px 20px}
+  .special .row{flex-wrap:wrap;gap:14px}
+  .sig .meta{flex-wrap:wrap;gap:8px 16px}
+  .split-card{min-height:300px;padding:28px 22px}
+  .info-card{padding:22px 18px}
+  .info-card li{display:flex;justify-content:space-between;gap:16px}
+  .info-card li b{float:none;text-align:right}
+  form.card{padding:24px 18px}
+  .drawer{width:min(430px,100vw)}
+  .drawer-head,.drawer-body,.drawer-foot{padding-inline:18px}
+  .cart-item{flex-wrap:wrap;gap:10px 12px}
+  .cart-item .info{flex:1 1 150px;min-width:0}
+  .cart-item>b{margin-left:auto}
+  .coupon{flex-wrap:wrap}
+  .coupon input{flex:1 1 180px;min-width:0}
+  .coupon .btn{flex:0 0 auto}
+  .modal{padding:12px}
+  .modal-box{padding:26px 18px;max-height:94svh}
+  .modal-box h3{font-size:clamp(1.6rem,8vw,2rem)}
+  .modal-box .detail div{gap:16px}
+  .modal-box .detail b{text-align:right;overflow-wrap:anywhere}
+  #adminView{padding:104px 0 56px}
+  .admin-stats{grid-template-columns:1fr 1fr;gap:12px}
+  .stat{padding:18px 10px}.stat b{font-size:clamp(1.45rem,7vw,2.25rem)}
+  .admin-panel{padding:20px 16px}
+  .record h4{flex-wrap:wrap}
+  .record select{width:100%}
+  .foot-grid{grid-template-columns:1fr;gap:24px;margin:40px 0 30px}
+  .foot-grid a{min-height:40px;display:flex;align-items:center}
+  #toast{bottom:16px;width:calc(100vw - 32px)}
+}
+@media(max-width:680px){#intro p{letter-spacing:.28em;padding-inline:16px}.book-head p{letter-spacing:.18em}}
+@media(max-width:380px){
+  .wrap{padding-inline:14px}
+  .nav{padding-inline:12px}
+  .logo{font-size:16.5px}
+  .hero h1{font-size:clamp(2.45rem,12.5vw,3rem)}
+  .admin-stats{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
@@ -297,10 +430,10 @@ border:1px solid var(--gold);color:var(--cream);padding:14px 26px;border-radius:
       <a href="#story">Our Story</a><a href="#reviews">Reviews</a><a href="#book">Book a Table</a>
     </nav>
     <div class="nav-actions">
-      <button class="btn" id="adminBtn" type="button">🔐 Admin</button>
-      <button class="btn cart-btn" id="cartBtn" type="button">🛎️ My Table <span class="cart-count" id="cartCount">0</span></button>
+      <button class="btn" id="adminBtn" type="button" aria-label="Admin login">🔐 Admin</button>
+      <button class="btn cart-btn" id="cartBtn" type="button" aria-label="Open your table cart">🛎️ My Table <span class="cart-count" id="cartCount">0</span></button>
       <a class="btn primary book-btn" href="#book">Book a Table</a>
-      <button class="burger" id="burger" type="button" aria-label="Menu">☰</button>
+      <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">☰</button>
     </div>
   </div>
 </header>
@@ -776,26 +909,32 @@ $("#cdM").textContent=String(m).padStart(2,"0");$("#cdS").textContent=String(s).
 tick();setInterval(tick,1000);
 
 /* reveal, counters, tilt, parallax, progress */
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
-$$(".reveal").forEach(el=>io.observe(el));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);
+const d=parseInt(e.target.style.getPropertyValue("--reveal-delay"))||0;
+setTimeout(()=>e.target.style.setProperty("--reveal-delay","0ms"),950+d);}}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+(()=>{const seen=new Map();$$(".reveal").forEach(el=>{const parent=el.parentElement||document.body;
+const i=seen.get(parent)||0;seen.set(parent,i+1);
+if(!el.style.getPropertyValue("--reveal-delay"))el.style.setProperty("--reveal-delay",Math.min(i,5)*110+"ms");
+io.observe(el);});})();
 const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);
 const target=+e.target.dataset.count,t0=performance.now();
 (function step(t){const p=Math.min(1,(t-t0)/1600);const v=Math.round(target*(1-Math.pow(1-p,3)));
 e.target.textContent=v>=1000?(v/1000).toFixed(v%1000?0:0)+"k+":v+"+";if(p<1)requestAnimationFrame(step)})(t0)}),{threshold:.5});
 $$("[data-count]").forEach(el=>cio.observe(el));
-$$(".tilt").forEach(card=>{card.addEventListener("pointermove",e=>{const r=card.getBoundingClientRect();
+const canTilt=()=>matchMedia("(hover:hover) and (pointer:fine) and (min-width:921px)").matches;
+$$(".tilt").forEach(card=>{card.addEventListener("pointermove",e=>{if(!canTilt()||e.pointerType!=="mouse")return;const r=card.getBoundingClientRect();
 const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
 card.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-4px)`});
 card.addEventListener("pointerleave",()=>card.style.transform="")});
 const hv=$("#heroVisual");
-if(hv&&matchMedia("(pointer:fine)").matches){document.addEventListener("pointermove",e=>{
+if(hv){document.addEventListener("pointermove",e=>{if(!canTilt()||e.pointerType!=="mouse"){hv.style.transform="";return}
 const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
 hv.style.transform=`translate(${x*14}px,${y*10}px)`});}
 addEventListener("scroll",()=>{const h=document.documentElement;
 $("#progressBar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
-$$(".dish-card").forEach((c,i)=>{c.style.marginTop=(h.scrollTop*(0.02+i*0.015))+"px"})},{passive:true});
-$("#burger").onclick=()=>$("#mainNav").classList.toggle("open");
-$$("#mainNav a").forEach(a=>a.onclick=()=>$("#mainNav").classList.remove("open"));
+$$(".dish-card").forEach((c,i)=>{c.style.marginTop=canTilt()?(h.scrollTop*(0.02+i*0.015))+"px":""})},{passive:true});
+$("#burger").onclick=()=>{const open=$("#mainNav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",String(open))};
+$$("#mainNav a").forEach(a=>a.onclick=()=>{$("#mainNav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false")});
 
 /* intro */
 setTimeout(()=>$("#intro").classList.add("hide"),1900);
