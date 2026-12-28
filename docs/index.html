@@ -603,6 +603,27 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
  .word-rise{transform:none!important;opacity:1!important;transition:none!important}
  .btn.magnetic{transform:none!important}
 }
+
+/* ===== Cart X close: always tappable (safe-area + stacking + touch) =====
+   Stacking: overlay 140 < drawer 150 < bottomNav 1000 (bottom-only, kept
+   above drawer so Menu/Home stay tappable while cart is open). The X is at
+   the top, so nothing above the drawer overlaps it once the progress bar
+   and hidden intro stop intercepting taps. */
+#progressBar{pointer-events:none}
+#intro.hide{pointer-events:none}
+.drawer{pointer-events:none}
+.drawer.open{pointer-events:auto}
+.drawer-head{position:relative;z-index:2;gap:14px;
+ padding-top:calc(16px + env(safe-area-inset-top,0px));
+ padding-right:calc(18px + env(safe-area-inset-right,0px));
+ padding-left:calc(18px + env(safe-area-inset-left,0px))}
+#closeCart{position:relative;z-index:3;flex:0 0 48px;width:48px;height:48px;
+ min-width:48px;min-height:48px;margin-left:auto;display:grid;place-items:center;
+ pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media(max-width:680px){
+ .drawer-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+ #closeCart{flex-basis:48px;width:48px;height:48px}
+}
 </style>
 </head>
 <body>
@@ -831,7 +852,7 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
 <div class="overlay" id="overlay"></div>
 <aside class="drawer" id="cartDrawer" aria-label="Your table">
   <div class="drawer-head"><div><h3>🛎️ Set Your Table</h3><p id="drawerSub">Your plates, your pace</p></div>
-    <button class="x" id="closeCart" type="button">✕</button></div>
+    <button class="x" id="closeCart" type="button" aria-label="Close cart">✕</button></div>
   <div class="drawer-body" id="cartBody"></div>
   <div class="drawer-foot" id="cartFoot"></div>
 </aside>
@@ -1141,7 +1162,7 @@ const _origRenderCart=renderCart;renderCart=function(){_origRenderCart();renderP
 function openCart(){$("#cartDrawer").classList.add("open");$("#overlay").classList.add("open")}
 function closeCart(){$("#cartDrawer").classList.remove("open");$("#overlay").classList.remove("open")}
 function closeModals(){$$(".modal").forEach(m=>m.classList.remove("open"))}
-$("#cartBtn").onclick=openCart;$("#closeCart").onclick=closeCart;$("#overlay").onclick=closeCart;
+$("#cartBtn").onclick=openCart;$("#closeCart").addEventListener("click",closeCart);$("#overlay").onclick=closeCart;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeCart();closeModals()}});
 $$(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModals()}));
 function showSuccess(emoji,title,text,detail){$("#successEmoji").textContent=emoji;$("#successTitle").textContent=title;
