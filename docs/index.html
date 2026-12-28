@@ -559,6 +559,50 @@ header{padding-top:var(--sat)}
 .fly-item{position:fixed;left:0;top:0;z-index:2000;font-size:50px;line-height:1;pointer-events:none;will-change:transform,opacity;contain:layout style}
 @media(hover:none){.pack-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.pack-ring,.pack-box,.pack-card .emo,.pack-steam,.pack-inbox span,.pack-stage.burst .pack-spark{animation:none!important}.pack-card{transition:none}}
+
+/* ===== Premium motion: scroll parallax, depth type, word-rise, magnetic =====
+   Compositor-only (transform/opacity). JS drives these via rAF + passive
+   listeners and bails out entirely under prefers-reduced-motion. */
+html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
+@media(max-width:920px){html{scroll-padding-top:calc(84px + env(safe-area-inset-top,0px))}}
+#progressBar{width:100%;transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+.hero{overflow:hidden;isolation:isolate}
+.hero::after{content:"";position:absolute;inset:-18% -10% auto;height:72%;z-index:0;pointer-events:none;opacity:.55;
+ background:radial-gradient(ellipse 58% 70% at 76% 34%,rgba(232,163,61,.20),transparent 68%),
+ radial-gradient(ellipse 46% 62% at 16% 18%,rgba(224,68,46,.20),transparent 70%);
+ transform:translate3d(0,var(--hero-glow-y,0px),0);will-change:transform}
+.hero-grid{position:relative;z-index:2}
+.hero-copy{transform:translate3d(0,var(--hero-copy-y,0px),0);opacity:var(--hero-copy-o,1);will-change:transform,opacity}
+.hero-visual{transform:translate3d(var(--hero-px,0px),calc(var(--hero-py,0px) + var(--hero-visual-y,0px)),0);will-change:transform}
+/* Giant outlined word sitting BEHIND the dish cards (subject), in front of
+   the rings — the classic text-behind-subject depth stack. */
+.hero-depth-word{position:absolute;z-index:1;left:50%;top:44%;pointer-events:none;user-select:none;
+ font-size:clamp(96px,15vw,196px);font-weight:bold;line-height:.9;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+ color:transparent;-webkit-text-stroke:2px rgba(232,163,61,.34);opacity:.8;
+ transform:translate3d(calc(-50% + var(--hero-word-x,0px)),calc(-50% + var(--hero-word-y,0px)),0) rotate(-4deg);
+ will-change:transform}
+.dish-card{z-index:3}.dc2{z-index:3}.dc3{z-index:4}
+@media(max-width:680px){
+ .hero-depth-word{top:50%;font-size:clamp(84px,27vw,132px);-webkit-text-stroke-width:1.5px;opacity:.55}
+ .hero-copy{will-change:auto}
+}
+/* Word-rise headings: each word masked, rises with a soft rotate + stagger */
+.word-mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.09em .02em;margin:-.09em -.02em}
+.word-rise{display:inline-block;transform:translate3d(0,112%,0) rotate(2.5deg);opacity:0;will-change:transform,opacity;
+ transition:transform .85s cubic-bezier(.19,.75,.22,1),opacity .55s ease;transition-delay:calc(var(--wi,0)*70ms)}
+.words-in .word-rise{transform:translate3d(0,0,0) rotate(0);opacity:1}
+@media(max-width:680px){.word-rise{transition-duration:.7s,.45s}}
+/* Magnetic buttons (desktop fine-pointer only; JS adds .magnetic) */
+.btn.magnetic{will-change:transform}
+.btn.magnetic:hover{transform:none}
+@media(hover:none),(pointer:coarse){.btn.magnetic{transform:none!important}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .hero-copy,.hero-visual,.hero::after{transform:none!important;opacity:1!important}
+ .hero-depth-word{transform:translate(-50%,-50%) rotate(-4deg)!important}
+ .word-rise{transform:none!important;opacity:1!important;transition:none!important}
+ .btn.magnetic{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -590,7 +634,7 @@ header{padding-top:var(--sat)}
 <!-- HERO -->
 <div class="hero" id="top">
   <div class="wrap hero-grid">
-    <div>
+    <div class="hero-copy">
       <div class="eyebrow">🔥 Fire • Flavour • Feast</div>
       <h1>Taste the<br><span class="outline">Journey,</span><br><span class="grad">Feel the Fire.</span></h1>
       <p class="lead">From smoky tandoor nights to dum biryani sealed with dough — every plate at Spice Restaurant travels a thousand miles of spice roads to reach your table.</p>
@@ -608,6 +652,7 @@ header{padding-top:var(--sat)}
     </div>
     <div class="hero-visual" id="heroVisual">
       <div class="ring"></div><div class="ring r2"></div>
+      <div class="hero-depth-word" id="heroDepthWord" aria-hidden="true">Spice</div>
       <div class="dish-card dc1 tilt"><span class="emoji">🍗</span><h3>Dum Biryani</h3><p>Sealed, steamed, opened at your table</p><div class="price">₹349</div></div>
       <div class="dish-card dc2 tilt"><span class="emoji">🍢</span><h3>Tandoor Platter</h3><p>Charcoal-kissed, straight from the clay oven</p><div class="price">₹549</div></div>
       <div class="dish-card dc3 tilt"><span class="emoji">🍮</span><h3>Kulfi Falooda</h3><p>The sweet full stop</p><div class="price">₹179</div></div>
@@ -1260,18 +1305,99 @@ const target=+e.target.dataset.count,t0=performance.now();
 (function step(t){const p=Math.min(1,(t-t0)/1600);const v=Math.round(target*(1-Math.pow(1-p,3)));
 e.target.textContent=v>=1000?(v/1000).toFixed(v%1000?0:0)+"k+":v+"+";if(p<1)requestAnimationFrame(step)})(t0)}),{threshold:.5});
 $$("[data-count]").forEach(el=>cio.observe(el));
-const canTilt=()=>matchMedia("(hover:hover) and (pointer:fine) and (min-width:921px)").matches;
+/* ===== Premium motion engine =====
+   Scroll-driven hero parallax + depth type, word-rise headings and magnetic
+   buttons. Transform/opacity only, one rAF-throttled passive scroll handler,
+   no layout reads in the hot path (hero height cached on resize). */
+const MOTION_OK=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer=matchMedia("(hover:hover) and (pointer:fine)");
+const canTilt=()=>MOTION_OK&&finePointer.matches&&innerWidth>=921;
 $$(".tilt").forEach(card=>{card.addEventListener("pointermove",e=>{if(!canTilt()||e.pointerType!=="mouse")return;const r=card.getBoundingClientRect();
 const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
 card.style.transform=`rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-4px)`});
 card.addEventListener("pointerleave",()=>card.style.transform="")});
-const hv=$("#heroVisual");
-if(hv){document.addEventListener("pointermove",e=>{if(!canTilt()||e.pointerType!=="mouse"){hv.style.transform="";return}
-const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
-hv.style.transform=`translate(${x*14}px,${y*10}px)`});}
-addEventListener("scroll",()=>{const h=document.documentElement;
-$("#progressBar").style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%";
-$$(".dish-card").forEach((c,i)=>{c.style.marginTop=canTilt()?(h.scrollTop*(0.02+i*0.015))+"px":""})},{passive:true});
+
+/* word-rise headings (preserves <em>/<br>, accessible via aria-label) */
+if(MOTION_OK){
+ const splitWords=(node,state)=>{[...node.childNodes].forEach(child=>{
+  if(child.nodeType===3){
+   const frag=document.createDocumentFragment();
+   child.textContent.split(/(\s+)/).forEach(part=>{
+    if(!part)return;
+    if(/^\s+$/.test(part)){frag.appendChild(document.createTextNode(" "));return}
+    const mask=document.createElement("span");mask.className="word-mask";mask.setAttribute("aria-hidden","true");
+    const word=document.createElement("span");word.className="word-rise";
+    word.style.setProperty("--wi",state.i++);word.textContent=part;
+    mask.appendChild(word);frag.appendChild(mask);});
+   node.replaceChild(frag,child);
+  }else if(child.nodeType===1&&child.tagName!=="BR")splitWords(child,state);});};
+ const wordIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
+  e.target.classList.add("words-in");wordIO.unobserve(e.target);}}),
+  {threshold:.35,rootMargin:"0px 0px -8% 0px"});
+ $$(".sec-head h2,.book-head h3,footer .mega").forEach(h=>{
+  h.setAttribute("aria-label",h.textContent.replace(/\s+/g," ").trim());
+  splitWords(h,{i:0});wordIO.observe(h);});
+}
+
+/* scroll-driven hero parallax: copy drifts down+fades, dish visual rises
+   faster, giant depth word sinks behind the cards, glow lags — depth stack */
+const heroEl=$("#top"),progressEl=$("#progressBar");
+let heroH=heroEl?heroEl.offsetHeight:innerHeight,scrollTicking=false,lastHeroP=-1;
+const clamp01=v=>v<0?0:v>1?1:v;
+function paintScroll(){
+ scrollTicking=false;
+ const y=scrollY,doc=document.documentElement;
+ const max=doc.scrollHeight-innerHeight;
+ if(progressEl)progressEl.style.transform=`scaleX(${max>0?clamp01(y/max):0})`;
+ if(!MOTION_OK||!heroEl)return;
+ const p=clamp01(y/Math.max(1,heroH*.92));
+ if(Math.abs(p-lastHeroP)<.0015)return;
+ lastHeroP=p;
+ const m=innerWidth<=680?.55:1,s=heroEl.style;
+ s.setProperty("--hero-copy-y",(p*52*m).toFixed(1)+"px");
+ s.setProperty("--hero-copy-o",(1-p*.25).toFixed(3));
+ s.setProperty("--hero-visual-y",(-p*38*m).toFixed(1)+"px");
+ s.setProperty("--hero-word-x",(-p*46*m).toFixed(1)+"px");
+ s.setProperty("--hero-word-y",(p*74*m).toFixed(1)+"px");
+ s.setProperty("--hero-glow-y",(p*90*m).toFixed(1)+"px");
+}
+addEventListener("scroll",()=>{if(!scrollTicking){scrollTicking=true;requestAnimationFrame(paintScroll)}},{passive:true});
+addEventListener("resize",()=>{if(heroEl)heroH=heroEl.offsetHeight;lastHeroP=-1;paintScroll()},{passive:true});
+paintScroll();
+
+/* desktop pointer parallax on the hero visual (composes with scroll vars) */
+if(heroEl&&MOTION_OK){
+ let pointerTicking=false,pointerEvent=null;
+ document.addEventListener("pointermove",e=>{
+  if(!canTilt()||e.pointerType!=="mouse"||scrollY>heroH)return;
+  pointerEvent=e;
+  if(pointerTicking)return;pointerTicking=true;
+  requestAnimationFrame(()=>{pointerTicking=false;if(!pointerEvent)return;
+   const x=pointerEvent.clientX/innerWidth-.5,y=pointerEvent.clientY/innerHeight-.5;
+   heroEl.style.setProperty("--hero-px",(x*16).toFixed(1)+"px");
+   heroEl.style.setProperty("--hero-py",(y*12).toFixed(1)+"px");});
+ },{passive:true});
+}
+
+/* magnetic buttons — desktop fine-pointer only, lerped in rAF, max ~8px pull */
+if(MOTION_OK&&finePointer.matches){
+ $$("header .btn,.hero-cta .btn,#packbox .btn").forEach(btn=>{
+  btn.classList.add("magnetic");
+  btn.style.transition="border-color .25s,color .25s,box-shadow .25s";
+  let tx=0,ty=0,cx=0,cy=0,raf=0;
+  const loop=()=>{cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;
+   if(Math.abs(tx-cx)<.08&&Math.abs(ty-cy)<.08){cx=tx;cy=ty;raf=0;
+    btn.style.transform=(tx||ty)?`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`:"";return}
+   btn.style.transform=`translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+   raf=requestAnimationFrame(loop);};
+  const kick=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+  btn.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||innerWidth<921)return;
+   const r=btn.getBoundingClientRect();
+   tx=((e.clientX-r.left)/r.width-.5)*16;
+   ty=((e.clientY-r.top)/r.height-.5)*12-2;kick();});
+  btn.addEventListener("pointerleave",()=>{tx=0;ty=0;kick();});
+ });
+}
 $("#burger").onclick=()=>{const open=$("#mainNav").classList.toggle("open");$("#burger").setAttribute("aria-expanded",String(open))};
 $$("#mainNav a").forEach(a=>a.onclick=()=>{$("#mainNav").classList.remove("open");$("#burger").setAttribute("aria-expanded","false")});
 
