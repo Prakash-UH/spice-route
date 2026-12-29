@@ -862,6 +862,50 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
  background:rgba(20,8,6,.45);border:1px solid rgba(216,179,106,.25);border-radius:99px;padding:6px 12px;white-space:nowrap}
 @media(max-width:680px){.handi3d-wrap{height:340px}}
 @media(prefers-reduced-motion:reduce){.handi3d-hint{display:none}}
+
+/* ===== PC/laptop hero fix (921px+) =====
+   Photo at ~1366px: h1 was 118px in a ~610px column, so "JOURNEY,"
+   split as JOURNE/Y, and headline+card overflowed the fold/right edge.
+   Scale type to the column, give the grid minmax(0,...) tracks so the
+   3D card can never push out, and brighten nav links. Mobile untouched. */
+@media(min-width:921px){
+ html,body{overflow-x:clip}
+ .hero{padding:calc(104px + var(--sat)) 0 48px}
+ .wrap.hero-grid{width:100%;max-width:1280px;padding-inline:32px;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px}
+ .hero-copy,.hero-visual{min-width:0}
+ .hero .eyebrow{margin-bottom:14px}
+ .hero h1{font-size:clamp(56px,6.2vw,88px);line-height:.96;
+  overflow-wrap:normal;word-break:normal;hyphens:none}
+ .hero p.lead{font-size:16.5px;margin:18px 0 22px}
+ .hero-stats{gap:26px;margin-top:28px}
+ .hero-stats b{font-size:26px}
+ .hero-visual{min-height:0}
+ .biryani-stage{width:100%;max-width:520px;margin-inline:auto}
+ .handi3d-wrap{height:320px}
+ /* readable nav: brighter, 12px, still one nowrap line */
+ .nav nav{font-size:12px;letter-spacing:.07em;gap:14px}
+ .nav nav a{color:#e9cda6}
+ .nav nav a:hover{color:var(--gold2)}
+}
+@media(min-width:1441px){
+ .hero h1{font-size:clamp(72px,5.2vw,104px)}
+ .handi3d-wrap{height:380px}
+}
+@media(min-width:921px) and (max-width:1080px){
+ .wrap.hero-grid{gap:26px;padding-inline:24px}
+ .nav nav{font-size:12px;gap:12px}
+}
+/* short laptop viewports (~700px tall): headline + CTAs above the fold */
+@media(min-width:921px) and (max-height:780px){
+ .hero{padding:calc(92px + var(--sat)) 0 36px}
+ .hero h1{font-size:clamp(52px,5.6vw,78px)}
+ .hero p.lead{margin:14px 0 18px}
+ .hero-stats{margin-top:20px}
+ .handi3d-wrap{height:272px}
+ .biryani-stage{padding:20px 20px 18px}
+ .variant-chips{margin-top:14px}
+}
 </style>
 </head>
 <body>
