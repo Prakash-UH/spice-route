@@ -974,6 +974,56 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
  .reveal{transform:none}
  .tilt3d::after{display:none}
 }
+
+/* ===== Photorealistic dish imagery (premium 3D cards) ===== */
+.dish-visual{position:relative;display:block;border-radius:20px;overflow:hidden;aspect-ratio:4/3;
+ background:radial-gradient(circle at 50% 40%,#4a2412,#1c0d07 78%);margin-bottom:18px;
+ transform:translateZ(46px);box-shadow:0 28px 44px rgba(0,0,0,.55),inset 0 0 0 1px rgba(232,163,61,.35)}
+.dish-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1;
+ transition:transform .7s cubic-bezier(.2,.8,.25,1)}
+.dish-visual::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:linear-gradient(180deg,rgba(20,8,4,.08) 45%,rgba(20,8,4,.55) 100%),radial-gradient(circle at 50% 0%,rgba(255,214,150,.16),transparent 55%)}
+.dish-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;z-index:0}
+.dish-badge{position:absolute;left:14px;bottom:12px;z-index:3;background:rgba(24,10,6,.78);color:var(--gold2);
+ border:1px solid rgba(232,163,61,.55);border-radius:99px;padding:6px 14px;font-weight:bold;font-size:15px;
+ backdrop-filter:blur(6px);transform:translateZ(52px);box-shadow:0 12px 24px rgba(0,0,0,.45)}
+.special:hover .dish-visual img,.sig:hover .dish-visual img,.combo:hover .dish-visual img,
+.pack-card:hover .dish-visual img,.menu-item:hover .dish-visual img{transform:scale(1.09) rotate(.6deg)}
+.special:active .dish-visual img,.sig:active .dish-visual img,.combo:active .dish-visual img,
+.pack-card:active .dish-visual img{transform:scale(1.05)}
+.special .tag,.combo .tag{z-index:5}
+.combo .dish-visual{margin-bottom:16px}
+.sig .dish-visual{aspect-ratio:4/3}
+.dish-visual.thumb{aspect-ratio:1;width:88px;flex:0 0 88px;margin:0;border-radius:16px;transform:translateZ(30px)}
+.dish-visual.thumb .dish-fallback{font-size:36px}
+.menu-item{align-items:center}
+.pack-card .dish-visual{margin-bottom:12px;border-radius:18px}
+.pack-card .dish-fallback{font-size:48px}
+.cart-visual{position:relative;width:58px;height:58px;flex:0 0 58px;border-radius:15px;overflow:hidden;
+ background:radial-gradient(circle at 50% 40%,#4a2412,#1c0d07);box-shadow:0 10px 20px rgba(0,0,0,.45),inset 0 0 0 1px rgba(232,163,61,.3)}
+.cart-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.cart-visual .dish-fallback{font-size:28px}
+/* pack box photo */
+.pack-box{position:relative;display:grid;place-items:center}
+.pack-box-emoji{position:absolute;font-size:120px;line-height:1;opacity:.9}
+.pack-box img{position:relative;z-index:1;width:min(268px,64vw);aspect-ratio:4/3;object-fit:cover;display:block;
+ border-radius:26px;border:1px solid rgba(242,221,174,.55);
+ box-shadow:0 34px 60px rgba(0,0,0,.6),0 0 0 6px rgba(216,179,106,.10),inset 0 1px 0 rgba(247,239,226,.2);
+ transform:perspective(700px) rotateX(4deg)}
+.pack-inbox-item{position:relative;width:46px;height:46px;margin:0 -4px;border-radius:50%;overflow:hidden;flex:0 0 46px;
+ border:2px solid rgba(242,221,174,.7);box-shadow:0 12px 22px rgba(0,0,0,.5);background:#2b140b}
+.pack-inbox-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.pack-inbox-item .dish-fallback{font-size:22px}
+.fly-item img{width:66px;height:66px;border-radius:20px;object-fit:cover;display:block;position:relative;z-index:1;
+ box-shadow:0 20px 36px rgba(0,0,0,.55),0 0 0 2px rgba(242,221,174,.65)}
+.fly-item .dish-fallback{font-size:44px}
+@media(max-width:680px){
+ .dish-visual.thumb{width:72px;flex-basis:72px}
+ .menu-item{grid-template-columns:72px minmax(0,1fr)}
+ .dish-badge{font-size:13px;padding:5px 11px}
+ .pack-box img{width:min(228px,62vw)}
+}
+@media(prefers-reduced-motion:reduce){.dish-visual img{transition:none}}
 </style>
 </head>
 <body>
@@ -1069,7 +1119,7 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
   <div class="pack-stage" id="packStage"><div class="pack-ring"></div><i class="pack-spark"></i><i class="pack-spark"></i><i class="pack-spark"></i><i class="pack-spark"></i><div class="pack-glow"></div>
    <div class="pack-count" id="packCount">📦 0 in your box</div><div class="pack-steam">♨️</div>
    <div class="pack-inbox" id="packInbox"></div>
-   <div class="pack-boxwrap" id="packBoxWrap"><div class="pack-box">📦</div></div></div>
+   <div class="pack-boxwrap" id="packBoxWrap"><div class="pack-box"><span class="pack-box-emoji" aria-hidden="true">📦</span><img src="img/biryani-box.webp" alt="Spice Restaurant biryani box" loading="lazy" decoding="async" onerror="this.remove()"></div></div></div>
   <h3 class="pack-step" style="margin:18px 0 12px">1. Pick your dish 🍗</h3><div class="pack-grid" id="packMains"></div>
   <h3 class="pack-step" style="margin:24px 0 12px">2. Add your sides 🍟</h3><div class="pack-grid" id="packSides"></div>
   <div style="text-align:center;margin-top:24px"><button class="btn primary" type="button" onclick="openCart()">🛎️ See my box &amp; order →</button></div>
@@ -1124,26 +1174,26 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
     </div>
     <div class="combos-grid">
       <article class="combo reveal">
-        <div class="serves">Serves 1</div><h3>Solo</h3><p class="for">Just you and the handi.</p>
+        <div class="dish-visual"><span class="dish-fallback" aria-hidden="true">🍽️</span><img src="img/biryani-box.webp" alt="Solo Combo" loading="lazy" decoding="async" onerror="this.remove()"><span class="dish-badge">₹399</span></div><div class="serves">Serves 1</div><h3>Solo</h3><p class="for">Just you and the handi.</p>
         <ul><li>Chicken Dum Biryani</li><li>Mirchi salan &amp; raita</li><li>Gulab Jamun (4 pc)</li></ul>
         <div class="row"><div class="price"><s>₹498</s>₹399</div>
         <button class="add-btn" type="button" data-add="Solo Combo">Add Combo +</button></div>
       </article>
       <article class="combo featured reveal">
         <div class="tag">Most Loved</div>
-        <div class="serves">Serves 2</div><h3>Couple</h3><p class="for">Two plates, one sweet ending.</p>
+        <div class="dish-visual"><span class="dish-fallback" aria-hidden="true">🍽️</span><img src="img/biryani-box.webp" alt="Couple Combo" loading="lazy" decoding="async" onerror="this.remove()"><span class="dish-badge">₹799</span></div><div class="serves">Serves 2</div><h3>Couple</h3><p class="for">Two plates, one sweet ending.</p>
         <ul><li>Chicken + Mutton Dum Biryani</li><li>Garlic Naan</li><li>Virgin Mint Mojito × 2</li><li>Gulab Jamun (4 pc)</li></ul>
         <div class="row"><div class="price"><s>₹996</s>₹799</div>
         <button class="add-btn" type="button" data-add="Couple Combo">Add Combo +</button></div>
       </article>
       <article class="combo reveal">
-        <div class="serves">Serves 4–5</div><h3>Family</h3><p class="for">Sunday, handled.</p>
+        <div class="dish-visual"><span class="dish-fallback" aria-hidden="true">🍲</span><img src="img/family-feast.webp" alt="Family Combo" loading="lazy" decoding="async" onerror="this.remove()"><span class="dish-badge">₹1,499</span></div><div class="serves">Serves 4–5</div><h3>Family</h3><p class="for">Sunday, handled.</p>
         <ul><li>Family Biryani Handi</li><li>Chicken 65 starter</li><li>Butter Naan × 4</li><li>Kulfi Falooda × 2</li></ul>
         <div class="row"><div class="price"><s>₹1,895</s>₹1,499</div>
         <button class="add-btn" type="button" data-add="Family Combo">Add Combo +</button></div>
       </article>
       <article class="combo reveal">
-        <div class="serves">Serves 8–10</div><h3>Party</h3><p class="for">The whole gang, sealed hot.</p>
+        <div class="dish-visual"><span class="dish-fallback" aria-hidden="true">🍲</span><img src="img/family-feast.webp" alt="Party Combo" loading="lazy" decoding="async" onerror="this.remove()"><span class="dish-badge">₹2,499</span></div><div class="serves">Serves 8–10</div><h3>Party</h3><p class="for">The whole gang, sealed hot.</p>
         <ul><li>Family Handi × 2</li><li>Tandoor Platter</li><li>Chicken 65 + Chilli Chicken</li><li>Gulab Jamun × 2</li></ul>
         <div class="row"><div class="price"><s>₹3,199</s>₹2,499</div>
         <button class="add-btn" type="button" data-add="Party Combo">Add Combo +</button></div>
@@ -1492,6 +1542,33 @@ const COMBOS=[{n:"Solo Combo",e:"🍽️",p:399,d:"Chicken dum biryani, salan, r
 {n:"Family Combo",e:"🍲",p:1499,d:"Family handi, chicken 65, butter naan and kulfi falooda",t:["star"]},
 {n:"Party Combo",e:"🍲",p:2499,d:"Two family handis, tandoor platter, starters and gulab jamun",t:["star"]}];
 COMBOS.forEach(c=>ALL[c.n]=c);
+/* photorealistic dish imagery */
+const DISH_IMG={
+"Paneer Tikka Angara":"paneer-tikka","Chicken 65":"chicken-65","Crispy Corn Salt & Pepper":"paneer-tikka",
+"Fish Fingers Tartar":"dragon-prawns","Hara Bhara Kebab":"paneer-tikka","Mutton Pepper Fry":"chicken-65",
+"Chicken Dum Biryani":"chicken-biryani","Mutton Dum Biryani":"mutton-biryani","Prawn Biryani":"prawn-biryani",
+"Veg Dum Biryani":"egg-veg-biryani","Egg Biryani":"egg-veg-biryani","Family Biryani Handi":"family-feast",
+"Tandoori Chicken (Half)":"tandoori-chicken","Chicken Tikka":"tandoori-chicken","Seekh Kebab":"tandoori-chicken",
+"Butter Naan":"naan","Garlic Naan":"naan","Tandoor Platter":"family-feast",
+"Hakka Noodles Chicken":"noodles","Schezwan Fried Rice":"fried-rice","Chilli Chicken Dry":"chilli-chicken",
+"Gobi Manchurian":"chilli-chicken","Dragon Prawns":"dragon-prawns","Veg Spring Rolls":"noodles",
+"Gulab Jamun (4 pc)":"gulab-jamun","Kulfi Falooda":"gulab-jamun","Brownie with Ice Cream":"gulab-jamun",
+"Rasmalai":"gulab-jamun","Tender Coconut Payasam":"gulab-jamun","Fruit Custard":"gulab-jamun",
+"Virgin Mint Mojito":"mojito","Cold Coffee Frappe":"mojito","Sweet Lassi":"mojito",
+"Masala Buttermilk":"mojito","Blue Lagoon Cooler":"mojito","Filter Coffee":"mojito",
+"Solo Combo":"biryani-box","Couple Combo":"biryani-box","Family Combo":"family-feast","Party Combo":"family-feast"};
+function dishVisual(name,emoji,cls,badge,eager){
+ const src=DISH_IMG[name];
+ if(!src)return `<span class="emoji">${emoji}</span>`;
+ const alt=name.replace(/&/g,"&amp;");
+ return `<div class="dish-visual ${cls||""}"><span class="dish-fallback" aria-hidden="true">${emoji}</span><img src="img/${src}.webp" alt="${alt}" loading="${eager?"eager":"lazy"}" decoding="async" onerror="this.remove()">${badge?`<span class="dish-badge">${badge}</span>`:""}</div>`;
+}
+function dishThumb(name,emoji){
+ const src=DISH_IMG[name];
+ if(!src)return `<span class="emoji">${emoji}</span>`;
+ return `<span class="cart-visual"><span class="dish-fallback" aria-hidden="true">${emoji}</span><img src="img/${src}.webp" alt="${name.replace(/&/g,"&amp;")}" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+}
+
 const SPECIALS=[
 {n:"Chicken Dum Biryani",e:"🍗",p:349,was:449,tag:"Mon–Thu",d:"Our signature dum, ₹100 off this week. Salan and raita on the house."},
 {n:"Tandoor Platter",e:"🍽️",p:549,was:699,tag:"Weekend",d:"The full clay-oven parade for the table — tikka, kebab, wings, naan."},
@@ -1513,11 +1590,11 @@ const REVIEWS=[
 const html=items.map(i=>`<span>✦ ${i}</span>`).join("");$("#marqueeTrack").innerHTML=html+html;})();
 
 /* specials + signature + reviews */
-$("#specialsGrid").innerHTML=SPECIALS.map(s=>`<article class="special reveal"><div class="tag">${s.tag}</div>
-<span class="emoji">${s.e}</span><h3>${s.n}</h3><p>${s.d}</p>
+$("#specialsGrid").innerHTML=SPECIALS.map((s,ix)=>`<article class="special reveal"><div class="tag">${s.tag}</div>
+${dishVisual(s.n,s.e,"",inr(s.p),ix===0)}<h3>${s.n}</h3><p>${s.d}</p>
 <div class="row"><div class="price"><s>${inr(s.was)}</s>${inr(s.p)}</div>
 <button class="add-btn" data-add="${s.n}">Add +</button></div></article>`).join("");
-$("#sigGrid").innerHTML=SIGNATURE.map(s=>`<article class="sig tilt reveal"><span class="emoji">${s.e}</span>
+$("#sigGrid").innerHTML=SIGNATURE.map(s=>`<article class="sig tilt reveal">${dishVisual(s.n,s.e,"",inr(s.p))}
 <div class="sub">${s.sub}</div><h3>${s.n}</h3><p>${s.d}</p>
 <div class="meta">${s.meta.map(m=>`<span>${m[0]} <b>${m[1]}</b></span>`).join("")}</div>
 <div class="price" style="margin-bottom:16px">${inr(s.p)}</div>
@@ -1532,7 +1609,7 @@ function renderTabs(){$("#menuTabs").innerHTML=Object.keys(MENU).map(c=>
 `<button class="tab ${c===activeCat?"active":""}" data-cat="${c}" type="button">${c}</button>`).join("");
 $$("#menuTabs .tab").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderTabs();renderMenu();});}
 function renderMenu(){$("#menuGrid").innerHTML=MENU[activeCat].map(i=>`<article class="menu-item">
-<span class="emoji">${i.e}</span><div class="info"><h4>${i.n}<span class="dots"></span><span class="p">${inr(i.p)}</span></h4>
+${dishVisual(i.n,i.e,"thumb")}<div class="info"><h4>${i.n}<span class="dots"></span><span class="p">${inr(i.p)}</span></h4>
 <p>${i.d}</p><div class="badges">${i.t.map(badge).join("")}</div></div>
 <button class="add-btn" data-add="${i.n}">Add +</button></article>`).join("");}
 renderTabs();renderMenu();
@@ -1557,7 +1634,7 @@ function renderCart(){const t=totals();$("#cartCount").textContent=t.count;const
 $("#drawerSub").textContent=t.count?`${t.count} plate${t.count>1?"s":""} on your table`:"Your plates, your pace";
 if(!t.items.length){$("#cartBody").innerHTML=`<div class="empty"><span class="emoji">🍽️</span>
 Your table is empty.<br>Open the menu book and set it.</div>`;$("#cartFoot").innerHTML="";return}
-$("#cartBody").innerHTML=t.items.map(i=>`<div class="cart-item"><span class="emoji">${i.e}</span>
+$("#cartBody").innerHTML=t.items.map(i=>`<div class="cart-item">${dishThumb(i.n,i.e)}
 <div class="info"><h4>${i.n}</h4><small>${inr(i.p)} each</small></div>
 <div class="qty"><button data-dec="${i.n}" type="button">−</button><b>${i.q}</b><button data-inc="${i.n}" type="button">+</button></div>
 <b style="min-width:64px;text-align:right">${inr(i.p*i.q)}</b></div>`).join("")
@@ -1580,14 +1657,14 @@ renderCart();
 /* pack-your-box: flying ingredients */
 const PACK_MAINS=["Chicken Dum Biryani","Chilli Chicken Dry","Chicken Tikka","Hakka Noodles Chicken"];
 const PACK_SIDES=["Garlic Naan","Butter Naan","Virgin Mint Mojito","Gulab Jamun (4 pc)"];
-function packCard(n){const i=ALL[n];return `<div class="pack-card" data-pack="${n}" role="button" tabindex="0" aria-label="Add ${n} to box"><span class="emo">${i.e}</span><b>${n}</b><small>${i.d}</small><div class="pp">${inr(i.p)} · Tap to toss in</div></div>`}
+function packCard(n){const i=ALL[n];return `<div class="pack-card" data-pack="${n}" role="button" tabindex="0" aria-label="Add ${n} to box">${dishVisual(n,i.e)}<b>${n}</b><small>${i.d}</small><div class="pp">${inr(i.p)} · Tap to toss in</div></div>`}
 $("#packMains").innerHTML=PACK_MAINS.map(packCard).join("");
 $("#packSides").innerHTML=PACK_SIDES.map(packCard).join("");
 function renderPackBox(){const t=totals();const c=$("#packCount");if(!c)return;
 c.textContent=`📦 ${t.count} in your box${t.count?" · "+inr(t.sub):""}`;
-$("#packInbox").innerHTML=t.items.flatMap(i=>Array(Math.min(i.q,3)).fill(`<span>${i.e}</span>`)).slice(0,7).join("");}
+$("#packInbox").innerHTML=t.items.flatMap(i=>Array(Math.min(i.q,3)).fill(i)).slice(0,7).map(i=>`<span class="pack-inbox-item"><span class="dish-fallback" aria-hidden="true">${i.e}</span>${DISH_IMG[i.n]?`<img src="img/${DISH_IMG[i.n]}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}</span>`).join("");}
 const PACK_REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function flyToBox(fromEl,emo,done){
+function flyToBox(fromEl,emo,done,name){
  const box=$("#packBoxWrap"),stage=$("#packStage");
  const finish=()=>{if(box){box.classList.remove("packed");void box.offsetWidth;box.classList.add("packed")}
   if(stage){stage.classList.remove("burst");void stage.offsetWidth;stage.classList.add("burst");
@@ -1597,7 +1674,8 @@ function flyToBox(fromEl,emo,done){
  const a=fromEl.getBoundingClientRect(),b=box.getBoundingClientRect();
  const sx=a.left+a.width/2-25,sy=a.top+18,ex=b.left+b.width/2-25,ey=b.top+b.height*.18;
  const dx=ex-sx,dy=ey-sy,lift=Math.min(190,Math.max(86,Math.abs(dx)*.34+70));
- const f=document.createElement("div");f.className="fly-item";f.textContent=emo;f.setAttribute("aria-hidden","true");
+ const f=document.createElement("div");f.className="fly-item";f.setAttribute("aria-hidden","true");
+ f.innerHTML=`<span class="dish-fallback">${emo}</span>${name&&DISH_IMG[name]?`<img src="img/${DISH_IMG[name]}.webp" alt="" onerror="this.remove()">`:""}`;
  document.body.appendChild(f);
  const anim=f.animate([
   {transform:`translate3d(${sx}px,${sy}px,0) scale(.72) rotate(-8deg)`,opacity:0},
@@ -1612,7 +1690,7 @@ function flyToBox(fromEl,emo,done){
 function tossPack(card){if(!card||card.dataset.tossing)return;const name=card.dataset.pack;if(!ALL[name])return;
  card.dataset.tossing="1";card.classList.add("tossed");
  flyToBox(card,ALL[name].e,()=>{addToCart(name);renderPackBox();delete card.dataset.tossing;
-  setTimeout(()=>card.classList.remove("tossed"),520)});}
+  setTimeout(()=>card.classList.remove("tossed"),520)},name);}
 document.addEventListener("click",e=>{const card=e.target.closest("[data-pack]");if(card)tossPack(card)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches?.("[data-pack]")){e.preventDefault();tossPack(e.target)}});
 const _origRenderCart=renderCart;renderCart=function(){_origRenderCart();renderPackBox()};renderPackBox();
