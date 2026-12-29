@@ -824,6 +824,44 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
  #successModal.sealed.open .seal-lid,#successModal.sealed.open .seal-stamp{animation:none!important}
 }
 
+/* ===== Header/chips no-wrap fix ===== */
+.logo,.nav nav a,.nav .btn,.variant-chip{white-space:nowrap}
+.variant-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:430px;margin-inline:auto}
+.variant-chip{width:100%;padding-inline:10px}
+@media(min-width:921px){
+ .nav{max-width:1400px;flex-wrap:nowrap;gap:12px;padding:12px 18px}
+ .logo{flex:0 0 auto;font-size:20px;letter-spacing:.09em}
+ .nav nav{flex-wrap:nowrap;gap:15px;font-size:11.5px;letter-spacing:.08em;min-width:0}
+ .nav nav a{flex:0 0 auto;padding:8px 0}
+ .nav-actions{flex:0 0 auto;flex-wrap:nowrap;gap:7px}
+ .nav .btn{flex:0 0 auto;padding:10px 14px;font-size:11.5px;letter-spacing:.06em;gap:6px}
+}
+@media(min-width:921px) and (max-width:1399px){
+ /* Book a Table button already covers link 8; Story/Reviews are lower priority */
+ .nav nav a:nth-child(6),.nav nav a:nth-child(7),.nav nav a:nth-child(8){display:none}
+}
+@media(min-width:921px) and (max-width:1080px){
+ .logo{font-size:18px}
+ .nav nav{gap:12px;font-size:11px}
+ .nav nav a:nth-child(5){display:none}
+ .nav .btn{padding:9px 11px;font-size:11px}
+}
+@media(max-width:680px){
+ .variant-chips{max-width:100%}
+ .variant-chip{flex:none;padding:10px 6px;font-size:12.5px}
+}
+
+/* ===== Real 3D dum handi (Three.js WebGL, CSS handi = fallback) ===== */
+.handi3d-wrap{display:none;position:relative;width:100%;height:380px;margin:0 auto;overflow:hidden}
+.biryani-stage.webgl-on .handi3d-wrap{display:block}
+.biryani-stage.webgl-on .pot-wrap{display:none}
+#handiCanvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;outline:none}
+#handiCanvas:active{cursor:grabbing}
+.handi3d-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);pointer-events:none;
+ letter-spacing:.28em;text-transform:uppercase;font-size:10px;color:rgba(242,221,174,.72);
+ background:rgba(20,8,6,.45);border:1px solid rgba(216,179,106,.25);border-radius:99px;padding:6px 12px;white-space:nowrap}
+@media(max-width:680px){.handi3d-wrap{height:340px}}
+@media(prefers-reduced-motion:reduce){.handi3d-hint{display:none}}
 </style>
 </head>
 <body>
@@ -877,6 +915,10 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
       <div class="hero-depth-word" id="heroDepthWord" aria-hidden="true">Spice</div>
       <div class="biryani-stage" id="biryaniStage" data-variant="chicken">
         <div class="stage-eyebrow">The Dum Handi</div>
+        <div class="handi3d-wrap" id="handi3dWrap">
+          <canvas id="handiCanvas" role="img" aria-label="Interactive 3D dum biryani handi. Drag sideways to rotate."></canvas>
+          <div class="handi3d-hint" aria-hidden="true">Drag to rotate · 3D</div>
+        </div>
         <div class="pot-wrap" aria-hidden="true">
           <div class="pot-glow"></div>
           <div class="pot-steam"><i></i><i></i><i></i></div>
@@ -1843,6 +1885,367 @@ $("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
 <p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
 :'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
 $("#navOrdersBtn").onclick=()=>{closeCart();setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
+</script>
+<script type="module">
+/* ===== Real 3D dum handi — Three.js (pinned CDN), procedural model.
+   CSS handi stays visible until WebGL renders its first frame. ===== */
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+const stage = document.getElementById("biryaniStage");
+const wrap = document.getElementById("handi3dWrap");
+const canvas = document.getElementById("handiCanvas");
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const PALETTES = {
+  chicken:  { rice:0xe8b45e, grains:[0xfff3d6,0xf6cf7d,0xe79a35,0xd97c22], leaves:false },
+  mutton:   { rice:0xd99a48, grains:[0xf7e3b8,0xeec27a,0xc97e35,0xa85a1e], leaves:false },
+  prawn:    { rice:0xf0cd8a, grains:[0xfff6e0,0xf6dc9e,0xe8b25e,0xd98a34], leaves:true  },
+  chicken65:{ rice:0xe09a3e, grains:[0xffe9c4,0xf2bc62,0xd97c22,0xb84a16], leaves:true  }
+};
+
+try { initHandi(); } catch (e) { /* CSS handi fallback stays */ }
+
+function initHandi(){
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true, powerPreference:"high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, innerWidth < 680 ? 1.5 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 50);
+  camera.position.set(0, 2.7, 7.6);
+  camera.lookAt(0, 0.35, 0);
+
+  /* lights */
+  scene.add(new THREE.HemisphereLight(0xffe6c4, 0x2a1208, 0.75));
+  const key = new THREE.PointLight(0xffb45e, 60, 30, 1.8);
+  key.position.set(3.4, 4.2, 4.2); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffd9a0, 2.4);
+  rim.position.set(-4.5, 3.2, -3.5); rim.castShadow = true;
+  rim.shadow.mapSize.set(1024, 1024);
+  rim.shadow.camera.left = -4; rim.shadow.camera.right = 4;
+  rim.shadow.camera.top = 4; rim.shadow.camera.bottom = -4;
+  scene.add(rim);
+  const coalLight = new THREE.PointLight(0xff5a1e, 14, 7, 2);
+  coalLight.position.set(0, -1.15, 0.6); scene.add(coalLight);
+
+  const handi = new THREE.Group(); scene.add(handi);
+  const std = (color, rough, metal, extra={}) =>
+    new THREE.MeshStandardMaterial({ color, roughness:rough, metalness:metal, ...extra });
+
+  /* pot body — lathe profile */
+  const profile = [
+    [0.02,-1.08],[0.62,-1.08],[1.02,-0.98],[1.34,-0.66],[1.52,-0.22],
+    [1.56,0.12],[1.46,0.42],[1.30,0.60],[1.34,0.70],[1.24,0.74]
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const pot = new THREE.Mesh(
+    new THREE.LatheGeometry(profile, 72),
+    std(0x7a3d1a, 0.34, 0.88));
+  pot.castShadow = true; pot.receiveShadow = true; handi.add(pot);
+
+  /* hammered-copper belly band + brass rim + base ring */
+  const brass = std(0xd8a84e, 0.26, 0.95);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1.545, 0.045, 14, 90), brass);
+  band.rotation.x = Math.PI/2; band.position.y = 0.08; handi.add(band);
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.30, 0.075, 16, 90), brass);
+  rimRing.rotation.x = Math.PI/2; rimRing.position.y = 0.72; rimRing.castShadow = true; handi.add(rimRing);
+  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.07, 14, 72), std(0x4a2412, 0.45, 0.8));
+  baseRing.rotation.x = Math.PI/2; baseRing.position.y = -1.06; handi.add(baseRing);
+
+  /* side handles */
+  for (const s of [-1, 1]) {
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.055, 12, 32, Math.PI), brass);
+    h.position.set(s * 1.56, 0.30, 0);
+    h.rotation.z = s > 0 ? -Math.PI/2 : Math.PI/2;
+    h.castShadow = true; handi.add(h);
+  }
+
+  /* saffron rice mound — displaced sphere */
+  const riceGeo = new THREE.SphereGeometry(1.24, 56, 36);
+  const pos = riceGeo.attributes.position;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const n = Math.sin(v.x*14.3) * Math.cos(v.z*12.7) * Math.sin(v.y*17.1);
+    v.multiplyScalar(1 + n * 0.035);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  riceGeo.computeVertexNormals();
+  const riceMat = std(0xe8b45e, 0.92, 0.0, { flatShading:true });
+  const rice = new THREE.Mesh(riceGeo, riceMat);
+  rice.scale.set(1, 0.40, 1); rice.position.y = 0.70;
+  rice.castShadow = true; rice.receiveShadow = true; handi.add(rice);
+
+  /* individual rice grains (instanced) */
+  const GRAINS = 240;
+  const grainMesh = new THREE.InstancedMesh(
+    new THREE.CapsuleGeometry(0.016, 0.075, 3, 6),
+    std(0xffffff, 0.85, 0), GRAINS);
+  const dummy = new THREE.Object3D();
+  const grainSpots = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < GRAINS; i++) {
+    const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 1.08;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    const y = 0.70 + 0.40 * Math.sqrt(Math.max(0, 1.24*1.24 - r*r)) * 0.98 + 0.012;
+    grainSpots.push({ x, y, z, rot: rnd() * Math.PI, tilt: (rnd() - 0.5) * 0.9, c: Math.floor(rnd() * 4) });
+    dummy.position.set(x, y, z);
+    dummy.rotation.set(Math.PI/2 + grainSpots[i].tilt, 0, grainSpots[i].rot);
+    dummy.updateMatrix();
+    grainMesh.setMatrixAt(i, dummy.matrix);
+  }
+  handi.add(grainMesh);
+  function paintGrains(palette){
+    const col = new THREE.Color();
+    grainSpots.forEach((g, i) => grainMesh.setColorAt(i, col.setHex(palette.grains[g.c])));
+    if (grainMesh.instanceColor) grainMesh.instanceColor.needsUpdate = true;
+  }
+
+  /* protein pieces per variant */
+  function scatter(group, make, count, radius){
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + rnd() * 0.7;
+      const r = radius * (0.35 + rnd() * 0.6);
+      const m = make(i);
+      m.position.set(Math.cos(a)*r, 0.70 + 0.40*Math.sqrt(Math.max(0, 1.54 - r*r)) + 0.05, Math.sin(a)*r);
+      m.rotation.set(rnd()*3, rnd()*3, rnd()*3);
+      m.castShadow = true;
+      group.add(m);
+    }
+    group.visible = false; handi.add(group); return group;
+  }
+  const chunk = (color, rough, s) => () => {
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0),
+      std(color, rough, 0.05, { flatShading:true }));
+    m.scale.set(1, 0.72, 0.85); return m;
+  };
+  const proteins = {
+    chicken: scatter(new THREE.Group(), i => {
+      const g = new THREE.Group();
+      g.add(chunk(0xa8541e, 0.62, 0.21)());
+      if (i % 2 === 0) {
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.30, 8), std(0xf3e6cf, 0.7, 0));
+        bone.position.set(0.16, 0.06, 0); bone.rotation.z = 1.1; g.add(bone);
+      }
+      return g;
+    }, 7, 0.95),
+    mutton: scatter(new THREE.Group(), chunk(0x5e2c12, 0.55, 0.20), 8, 0.95),
+    prawn: scatter(new THREE.Group(), () => new THREE.Mesh(
+      new THREE.TorusGeometry(0.17, 0.068, 10, 20, 4.1),
+      std(0xe8764d, 0.5, 0.05)), 7, 0.92),
+    chicken65: scatter(new THREE.Group(), i => {
+      if (i % 3 === 2) return new THREE.Mesh(
+        new THREE.ConeGeometry(0.05, 0.34, 8), std(0x8e1408, 0.45, 0.05));
+      return chunk(0xc22e1c, 0.42, 0.17)();
+    }, 11, 0.98)
+  };
+
+  /* curry leaves */
+  const leaves = new THREE.Group();
+  const leafGeo = new THREE.SphereGeometry(0.11, 10, 6);
+  leafGeo.scale(1, 0.12, 0.45);
+  for (let i = 0; i < 12; i++) {
+    const leaf = new THREE.Mesh(leafGeo, std(0x4d7a3a, 0.7, 0));
+    const a = rnd() * Math.PI * 2, r = 0.3 + rnd() * 0.75;
+    leaf.position.set(Math.cos(a)*r, 0.72 + 0.40*Math.sqrt(Math.max(0, 1.54 - r*r)) + 0.04, Math.sin(a)*r);
+    leaf.rotation.y = rnd() * Math.PI;
+    leaves.add(leaf);
+  }
+  handi.add(leaves);
+
+  /* brass lid, ajar above-left */
+  const lidProfile = [
+    [0.02,0.34],[0.45,0.30],[0.85,0.20],[1.18,0.06],[1.30,-0.02],[1.30,-0.09],[1.16,-0.09]
+  ].map(p => new THREE.Vector2(p[0], p[1]));
+  const lid = new THREE.Group();
+  const lidMesh = new THREE.Mesh(new THREE.LatheGeometry(lidProfile, 64), brass);
+  lidMesh.castShadow = true; lid.add(lidMesh);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 14), std(0x8a5a1e, 0.3, 0.9));
+  knob.position.y = 0.42; lid.add(knob);
+  lid.position.set(-1.62, 1.02, -0.35);
+  lid.rotation.set(-0.28, 0, 0.52);
+  handi.add(lid);
+
+  /* glowing coals under the pot */
+  const coals = new THREE.Group();
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const hot = i % 3 === 0;
+    const coal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13 + rnd()*0.06, 0),
+      std(hot ? 0x571507 : 0x1c0d08, 0.9, 0,
+        hot ? { emissive:0xff4a12, emissiveIntensity:1.6, flatShading:true } : { flatShading:true }));
+    coal.position.set(Math.cos(a)*0.92, -1.22, Math.sin(a)*0.92);
+    coal.rotation.set(rnd()*3, rnd()*3, rnd()*3);
+    coals.add(coal);
+  }
+  handi.add(coals);
+
+  /* ground: soft shadow + warm glow disc */
+  const shadowPlane = new THREE.Mesh(new THREE.CircleGeometry(2.6, 48),
+    new THREE.ShadowMaterial({ opacity:0.38 }));
+  shadowPlane.rotation.x = -Math.PI/2; shadowPlane.position.y = -1.34;
+  shadowPlane.receiveShadow = true; scene.add(shadowPlane);
+
+  function radialTexture(inner, outer){
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d");
+    const grad = g.createRadialGradient(64,64,4,64,64,64);
+    grad.addColorStop(0, inner); grad.addColorStop(1, outer);
+    g.fillStyle = grad; g.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  }
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(2.35, 48),
+    new THREE.MeshBasicMaterial({ map:radialTexture("rgba(255,140,50,.55)","rgba(255,90,20,0)"),
+      transparent:true, depthWrite:false }));
+  glow.rotation.x = -Math.PI/2; glow.position.y = -1.33; scene.add(glow);
+
+  /* steam + embers (points) */
+  function makePoints(count, size, color, opacity){
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(count*3), 3));
+    const mat = new THREE.PointsMaterial({ size, color, transparent:true, opacity,
+      map:radialTexture("rgba(255,255,255,1)","rgba(255,255,255,0)"),
+      depthWrite:false, blending:THREE.AdditiveBlending });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    return pts;
+  }
+  const STEAM = 80, EMBERS = 60;
+  const steam = makePoints(STEAM, 0.34, 0xf7e8d5, 0.20);
+  const embers = makePoints(EMBERS, 0.075, 0xffa63d, 0.85);
+  scene.add(steam, embers);
+  const steamSeed = Array.from({length:STEAM}, () => ({ a:rnd()*6.28, r:rnd()*0.75, s:0.25+rnd()*0.4, o:rnd() }));
+  const emberSeed = Array.from({length:EMBERS}, () => ({ a:rnd()*6.28, r:0.7+rnd()*1.5, s:0.3+rnd()*0.7, o:rnd() }));
+  if (REDUCED) { steam.visible = false; embers.visible = false; }
+
+  function updateParticles(t){
+    let arr = steam.geometry.attributes.position.array;
+    steamSeed.forEach((p, i) => {
+      const life = (t * p.s + p.o) % 1;
+      arr[i*3]   = Math.cos(p.a) * p.r * (1 + life*0.7) + Math.sin(t*1.4 + p.o*9) * 0.10 * life;
+      arr[i*3+1] = 1.15 + life * 1.9;
+      arr[i*3+2] = Math.sin(p.a) * p.r * (1 + life*0.7);
+    });
+    steam.geometry.attributes.position.needsUpdate = true;
+    arr = embers.geometry.attributes.position.array;
+    emberSeed.forEach((p, i) => {
+      const life = (t * p.s + p.o) % 1;
+      arr[i*3]   = Math.cos(p.a + t*0.25) * p.r;
+      arr[i*3+1] = -1.25 + life * 3.1;
+      arr[i*3+2] = Math.sin(p.a + t*0.25) * p.r;
+    });
+    embers.geometry.attributes.position.needsUpdate = true;
+  }
+
+  /* variant state */
+  let variant = stage.dataset.variant || "chicken";
+  function applyVariant(key){
+    const pal = PALETTES[key] || PALETTES.chicken;
+    variant = key;
+    riceMat.color.setHex(pal.rice);
+    paintGrains(pal);
+    Object.entries(proteins).forEach(([k, g]) => g.visible = k === key);
+    leaves.visible = pal.leaves;
+  }
+  applyVariant(variant);
+
+  /* rotation / drag / spin */
+  let rotY = -0.35, velY = 0, dragging = false, lastX = 0;
+  let spin = null, pendingVariant = null;
+  canvas.addEventListener("pointerdown", e => {
+    dragging = true; lastX = e.clientX; velY = 0;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    rotY += dx * 0.011; velY = dx * 0.011;
+    if (REDUCED) renderFrame(performance.now()/1000);
+  });
+  const endDrag = () => dragging = false;
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+
+  new MutationObserver(() => {
+    const key = stage.dataset.variant;
+    if (!key || key === variant || !PALETTES[key]) return;
+    if (REDUCED) { applyVariant(key); renderFrame(performance.now()/1000); return; }
+    pendingVariant = key;
+    spin = { from: rotY, start: performance.now(), dur: 920, swapped:false };
+    startLoop();
+  }).observe(stage, { attributes:true, attributeFilter:["data-variant"] });
+
+  /* sizing */
+  function resize(){
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.z = camera.aspect < 0.95 ? 9.2 : 7.6;
+    camera.updateProjectionMatrix();
+    if (REDUCED || !running) renderFrame(performance.now()/1000);
+  }
+  new ResizeObserver(resize).observe(wrap);
+
+  /* render loop with visibility guards */
+  let running = false, raf = 0, inView = true, lastT = 0;
+  function renderFrame(t){
+    handi.rotation.y = rotY;
+    handi.position.y = REDUCED ? 0 : Math.sin(t * 1.15) * 0.055;
+    lid.position.y = 1.02 + (REDUCED ? 0 : Math.sin(t * 1.15 + 0.7) * 0.05);
+    if (!REDUCED) updateParticles(t);
+    renderer.render(scene, camera);
+  }
+  function loop(now){
+    if (!running) return;
+    raf = requestAnimationFrame(loop);
+    const t = now / 1000, dt = Math.min(0.05, t - (lastT || t)); lastT = t;
+    if (spin) {
+      const p = Math.min(1, (now - spin.start) / spin.dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      rotY = spin.from + ease * Math.PI * 2;
+      if (p >= 0.5 && !spin.swapped && pendingVariant) {
+        applyVariant(pendingVariant); spin.swapped = true; pendingVariant = null;
+      }
+      if (p >= 1) spin = null;
+    } else if (!dragging) {
+      rotY += velY; velY *= 0.94;
+      if (Math.abs(velY) < 0.0006) rotY += dt * 0.22; /* idle turn */
+    }
+    coalLight.intensity = 13 + Math.sin(t * 7.3) * 2.2 + Math.sin(t * 13.7) * 1.4;
+    renderFrame(t);
+  }
+  function startLoop(){
+    if (running || REDUCED || !inView || document.hidden) return;
+    running = true; lastT = 0;
+    raf = requestAnimationFrame(loop);
+  }
+  function stopLoop(){ running = false; cancelAnimationFrame(raf); }
+
+  new IntersectionObserver(es => {
+    inView = es[0].isIntersecting;
+    if (inView) startLoop(); else stopLoop();
+  }, { threshold: 0.05 }).observe(wrap);
+  document.addEventListener("visibilitychange", () =>
+    document.hidden ? stopLoop() : startLoop());
+
+  canvas.addEventListener("webglcontextlost", e => {
+    e.preventDefault(); stopLoop();
+    stage.classList.remove("webgl-on"); /* CSS handi fallback returns */
+  });
+
+  /* first frame, then reveal (CSS handi hides only now) */
+  resize();
+  renderFrame(performance.now()/1000);
+  stage.classList.add("webgl-on");
+  resize();
+  renderFrame(performance.now()/1000);
+  startLoop();
+}
 </script>
 </body>
 </html>
