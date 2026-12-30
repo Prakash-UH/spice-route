@@ -1489,6 +1489,7 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const inr=n=>"₹"+n.toLocaleString("en-IN");
+const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -1638,7 +1639,7 @@ $("#cartBody").innerHTML=t.items.map(i=>`<div class="cart-item">${dishThumb(i.n,
 <div class="info"><h4>${i.n}</h4><small>${inr(i.p)} each</small></div>
 <div class="qty"><button data-dec="${i.n}" type="button">−</button><b>${i.q}</b><button data-inc="${i.n}" type="button">+</button></div>
 <b style="min-width:64px;text-align:right">${inr(i.p*i.q)}</b></div>`).join("")
-+`<div class="coupon"><input id="couponInput" placeholder="Coupon: SPICE10 / FIRST100" value="${coupon}">
++`<div class="coupon"><input id="couponInput" placeholder="Coupon: SPICE10 / FIRST100" value="${escHtml(coupon)}">
 <button class="btn" id="applyCoupon" type="button">Apply</button></div>
 <div class="bill"><div><span>Subtotal</span><span>${inr(t.sub)}</span></div>
 ${t.disc?`<div><span>Coupon (${coupon})</span><span style="color:#b7dfa8">− ${inr(t.disc)}</span></div>`:""}
@@ -1746,8 +1747,8 @@ $("#coSummary").innerHTML=t.items.map(i=>`<div><span>${i.e} ${i.n} × ${i.q}</sp
 +`<div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:10px"><span>Total (incl. GST${t.delivery?", delivery":""})</span><b style="color:var(--gold2)">${inr(t.total)}</b></div>`;
 drawQr();syncCheckoutUI();closeCart();$("#checkoutModal").classList.add("open")}
 $("#checkoutForm").onsubmit=e=>{e.preventDefault();if(placingOrder)return;
-const name=$("#coName").value.trim(),phone=$("#coPhone").value.replace(/\D/g,"").slice(-10);
-const addr=$("#coAddr").value.trim();
+const name=$("#coName").value.trim().slice(0,60),phone=$("#coPhone").value.replace(/\D/g,"").slice(-10);
+const addr=$("#coAddr").value.trim().slice(0,300);
 if(name.length<2)return $("#coErr").textContent="Please tell us your name.";
 if(!/^[6-9]\d{9}$/.test(phone))return $("#coErr").textContent="Enter a valid 10-digit mobile number.";
 if(orderType==="Home Delivery"&&addr.length<8)return $("#coErr").textContent="Please add your delivery address.";
@@ -1770,9 +1771,9 @@ cart={};coupon="";upiVerified=false;$("#upiVerifyMsg").textContent="";saveCart()
 const eta=orderType==="Home Delivery"?"~45 minutes":orderType==="Takeaway"?"~25 minutes":"At your table";
 showSuccess("🍽️","Sealed & on its way",`Thank you, ${name.split(" ")[0]}! Your order is placed — the kitchen is sealing your box hot.`,
 `<div><span>Order ID</span><b>${order.id}</b></div><div><span>Type</span><b>${order.type}</b></div>
-${order.table?`<div><span>Table</span><b>${order.table}</b></div>`:""}
-<div><span>When</span><b>${schedule}</b></div>
-${order.addr?`<div><span>Deliver to</span><b>${order.addr}</b></div>`:""}
+${order.table?`<div><span>Table</span><b>${escHtml(order.table)}</b></div>`:""}
+<div><span>When</span><b>${escHtml(schedule)}</b></div>
+${order.addr?`<div><span>Deliver to</span><b>${escHtml(order.addr)}</b></div>`:""}
 <div><span>Payment</span><b>${payLabel} • ${order.paymentStatus}</b></div>
 <div><span>Total</span><b>${inr(order.total)}</b></div>
 <div><span>Ready</span><b>${eta}</b></div>`,true);};
@@ -1788,7 +1789,7 @@ o.textContent=`${hr}:${m} ${ap}`;sel.appendChild(o);});}
 const today=new Date();$("#bkDate").min=today.toISOString().slice(0,10);
 $("#bkDate").value=today.toISOString().slice(0,10);})();
 $("#bookForm").onsubmit=e=>{e.preventDefault();
-const name=$("#bkName").value.trim(),phone=$("#bkPhone").value.replace(/\D/g,"").slice(-10);
+const name=$("#bkName").value.trim().slice(0,60),phone=$("#bkPhone").value.replace(/\D/g,"").slice(-10);
 const date=$("#bkDate").value,time=$("#bkTime").value;
 if(name.length<2)return $("#bookErr").textContent="Please tell us your name.";
 if(!/^[6-9]\d{9}$/.test(phone))return $("#bookErr").textContent="Enter a valid 10-digit mobile number.";
@@ -1796,7 +1797,7 @@ if(!date)return $("#bookErr").textContent="Pick a date for your feast.";
 if(!time)return $("#bookErr").textContent="Pick a time — lunch or dinner?";
 $("#bookErr").textContent="";
 const bk={id:"TB"+Date.now().toString().slice(-6),name,phone,date,time,
-guests:$("#bkGuests").value,area:$("#bkArea").value,note:$("#bkNote").value.trim(),
+guests:$("#bkGuests").value,area:$("#bkArea").value,note:$("#bkNote").value.trim().slice(0,200),
 status:"Confirmed",at:new Date().toISOString()};
 const all=store.get("spiceroute-bookings",[]);all.unshift(bk);store.set("spiceroute-bookings",all);
 const nice=new Date(date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
@@ -1808,10 +1809,12 @@ e.target.reset();$("#bkDate").value=new Date().toISOString().slice(0,10);};
 
 /* admin */
 $("#adminBtn").onclick=()=>{$("#admErr").textContent="";$("#adminLoginModal").classList.add("open")};
+let admFails=0,admLockUntil=0;
 $("#adminLoginForm").onsubmit=e=>{e.preventDefault();
+if(Date.now()<admLockUntil){$("#admErr").textContent="Too many attempts. Wait a minute and try again.";return}
 if($("#admEmail").value.trim().toLowerCase()==="admin@spiceroute.kitchen"&&$("#admPass").value==="admin123"){
-closeModals();openAdmin();toast("🔐 Welcome back, Chef-Owner");}
-else $("#admErr").textContent="Wrong email or password. Demo: admin123";};
+admFails=0;closeModals();openAdmin();toast("🔐 Welcome back, Chef-Owner");}
+else{admFails++;if(admFails>=5){admLockUntil=Date.now()+60000;admFails=0}$("#admErr").textContent="Wrong email or password. Demo: admin123"};};
 function openAdmin(){$("#storefront").style.display="none";$("#siteFooter").style.display="none";
 $("#adminView").classList.add("open");renderAdmin();window.scrollTo({top:0,behavior:"smooth"})}
 $("#exitAdmin").onclick=()=>{$("#adminView").classList.remove("open");
@@ -1832,13 +1835,13 @@ $("#adminStats").innerHTML=[[inr(revenue),"Order Revenue"],[ords.length,"Table O
 [bks.length,"Reservations"],[guests,"Guests Expected"]]
 .map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
 $("#adminBookings").innerHTML=bks.length?bks.map((b,i)=>`<div class="record">
-<h4>${b.name} <span class="pill">${b.status}</span></h4>
-<p>📅 ${b.date} • ${b.time} • ${b.guests} • ${b.area}<br>📞 ${b.phone} • ID ${b.id}${b.note?`<br>📝 ${b.note}`:""}</p>
+<h4>${escHtml(b.name)} <span class="pill">${escHtml(b.status)}</span></h4>
+<p>📅 ${escHtml(b.date)} • ${escHtml(b.time)} • ${escHtml(b.guests)} • ${escHtml(b.area)}<br>📞 ${escHtml(b.phone)} • ID ${escHtml(b.id)}${b.note?`<br>📝 ${escHtml(b.note)}`:""}</p>
 <select data-bk="${i}">${["Confirmed","Seated","Completed","Cancelled"].map(s=>`<option ${s===b.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")
 :'<div class="empty"><span class="emoji">📅</span>No reservations yet.</div>';
 $("#adminOrders").innerHTML=ords.length?ords.map((o,i)=>`<div class="record">
-<h4>${o.name} <span class="pill">${o.status}</span></h4>
-<p>${o.items.map(x=>`${x.n} × ${x.q}`).join(", ")}<br>${o.type} • ${o.pay} • 📞 ${o.phone}<br>ID ${o.id} • <b style="color:var(--gold2)">${inr(o.total)}</b></p>
+<h4>${escHtml(o.name)} <span class="pill">${escHtml(o.status)}</span></h4>
+<p>${o.items.map(x=>`${escHtml(x.n)} × ${x.q}`).join(", ")}<br>${escHtml(o.type)} • ${escHtml(o.pay)} • 📞 ${escHtml(o.phone)}<br>ID ${escHtml(o.id)} • <b style="color:var(--gold2)">${inr(o.total)}</b></p>
 <select data-ord="${i}">${["Placed","Preparing","Ready","Served / Delivered","Cancelled"].map(s=>`<option ${s===o.status?"selected":""}>${s}</option>`).join("")}</select></div>`).join("")
 :'<div class="empty"><span class="emoji">🛎️</span>No orders yet.</div>';
 $$("[data-bk]").forEach(s=>s.onchange=()=>{bks[s.dataset.bk].status=s.value;store.set("spiceroute-bookings",bks);renderAdmin();toast("Reservation updated")});
@@ -2069,10 +2072,10 @@ history.replaceState(null,"",a.getAttribute("href"));}));
 $("#navCartBtn").onclick=()=>{closeModals();setNavActive("cart");openCart()};
 function renderMyOrders(){const ords=store.get("spiceroute-orders",[]);
 $("#myOrdersList").innerHTML=ords.length?ords.map(o=>`<div class="order-record">
-<h4><span>${o.id}</span><span class="pill">${o.status}</span></h4>
-<p>${o.items.map(x=>`${x.n} × ${x.q}`).join(", ")}</p>
-<p>${o.type}${o.schedule?` • ${o.schedule}`:""}${o.table?` • Table ${o.table}`:""}</p>
-<p>${o.pay}${o.paymentStatus?` • ${o.paymentStatus}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
+<h4><span>${escHtml(o.id)}</span><span class="pill">${escHtml(o.status)}</span></h4>
+<p>${o.items.map(x=>`${escHtml(x.n)} × ${x.q}`).join(", ")}</p>
+<p>${escHtml(o.type)}${o.schedule?` • ${escHtml(o.schedule)}`:""}${o.table?` • Table ${escHtml(o.table)}`:""}</p>
+<p>${escHtml(o.pay)}${o.paymentStatus?` • ${escHtml(o.paymentStatus)}`:""} • <b style="color:var(--gold2)">${inr(o.total)}</b></p></div>`).join("")
 :'<div class="empty"><span class="emoji">🧾</span>No orders yet.<br>Open the menu and place your first feast.</div>';}
 $("#navOrdersBtn").onclick=()=>{closeCart();setNavActive("orders");renderMyOrders();$("#ordersModal").classList.add("open")};
 </script>

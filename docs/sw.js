@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE = "spice-restaurant-v9";
+const CACHE = "spice-restaurant-v10";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./img/chicken-biryani.webp", "./img/mutton-biryani.webp", "./img/prawn-biryani.webp", "./img/egg-veg-biryani.webp", "./img/chicken-65.webp", "./img/paneer-tikka.webp", "./img/tandoori-chicken.webp", "./img/naan.webp", "./img/noodles.webp", "./img/chilli-chicken.webp", "./img/fried-rice.webp", "./img/dragon-prawns.webp", "./img/gulab-jamun.webp", "./img/mojito.webp", "./img/biryani-box.webp", "./img/family-feast.webp"];
 
 self.addEventListener("install", (event) => {
