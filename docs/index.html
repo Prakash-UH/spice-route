@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spice Restaurant">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
@@ -1469,7 +1470,7 @@ html{scroll-padding-top:calc(92px + env(safe-area-inset-top,0px))}
 </div></div>
 
 <div id="installBanner" role="dialog" aria-label="Install Spice Restaurant app">
-  <img src="icon.svg" alt="">
+  <img src="icon.svg" alt="" decoding="async">
   <div class="txt"><b>Install Spice Restaurant App 📱</b><p id="installText">Add it to your home screen for one-tap ordering.</p></div>
   <div class="acts"><button class="btn gold" id="installBtn" type="button">Install</button>
   <button class="install-x" id="installClose" type="button">Later</button></div>
@@ -1676,7 +1677,7 @@ function flyToBox(fromEl,emo,done,name){
  const sx=a.left+a.width/2-25,sy=a.top+18,ex=b.left+b.width/2-25,ey=b.top+b.height*.18;
  const dx=ex-sx,dy=ey-sy,lift=Math.min(190,Math.max(86,Math.abs(dx)*.34+70));
  const f=document.createElement("div");f.className="fly-item";f.setAttribute("aria-hidden","true");
- f.innerHTML=`<span class="dish-fallback">${emo}</span>${name&&DISH_IMG[name]?`<img src="img/${DISH_IMG[name]}.webp" alt="" onerror="this.remove()">`:""}`;
+ f.innerHTML=`<span class="dish-fallback">${emo}</span>${name&&DISH_IMG[name]?`<img src="img/${DISH_IMG[name]}.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}`;
  document.body.appendChild(f);
  const anim=f.animate([
   {transform:`translate3d(${sx}px,${sy}px,0) scale(.72) rotate(-8deg)`,opacity:0},
